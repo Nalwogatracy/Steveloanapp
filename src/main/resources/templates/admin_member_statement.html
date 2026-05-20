@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Member Statement - Loan Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .statement-container {
+            max-width: 1200px;
+            margin: 20px auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+        .statement-header {
+            border-bottom: 3px solid #2c3e50;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        .statement-title {
+            color: #2c3e50;
+            font-weight: 700;
+        }
+        .member-info-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+        .summary-card {
+            background: #f8f9fa;
+            border-left: 4px solid #3498db;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+        .loan-card {
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: transform 0.2s;
+        }
+        .loan-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .status-active {
+            color: #27ae60;
+            font-weight: 600;
+        }
+        .status-closed {
+            color: #7f8c8d;
+            font-weight: 600;
+        }
+        .status-overdue {
+            color: #e74c3c;
+            font-weight: 600;
+        }
+        .print-btn {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            border: none;
+            padding: 12px 30px;
+            font-weight: 600;
+        }
+        .back-btn {
+            background: #95a5a6;
+            border: none;
+            padding: 12px 30px;
+            font-weight: 600;
+        }
+        .total-section {
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 30px;
+        }
+        .loan-details-row {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px dashed #ddd;
+        }
+    </style>
+</head>
+<body>
+    <div class="statement-container">
+        <!-- Header -->
+        <div class="statement-header">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="statement-title">
+                        <i class="fas fa-file-invoice-dollar"></i> Member Loan Statement
+                    </h1>
+                    <p class="text-muted">Generated on: <span th:text="${#dates.format(#dates.createNow(), 'dd MMMM yyyy, HH:mm')}"></span></p>
+                </div>
+                <div>
+                    <img src="/images/logo.png" alt="Logo" height="60" th:if="${@environment.getProperty('app.logo')}">
+                    <div class="h4 text-primary" th:unless="${@environment.getProperty('app.logo')}">Steve Sacco Services</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Member Information -->
+        <div class="member-info-card">
+            <div class="row">
+                <div class="col-md-8">
+                    <h3><i class="fas fa-user"></i> <span th:text="${member.fullName}"></span></h3>
+                    <div class="row mt-3">
+                        <div class="col-md-4">
+                            <p><i class="fas fa-id-card"></i> <strong>Member ID:</strong> <span th:text="${member.id}"></span></p>
+                        </div>
+                        <div class="col-md-4">
+                            <p><i class="fas fa-envelope"></i> <strong>Email:</strong> <span th:text="${member.email}"></span></p>
+                        </div>
+                        <div class="col-md-4">
+                            <p><i class="fas fa-phone"></i> <strong>Phone:</strong> <span th:text="${member.phoneNumber}"></span></p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="text-center">
+                        <div class="display-6" th:text="${loans.size()}"></div>
+                        <p class="mb-0">Total Loans</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Summary Statistics -->
+        <div class="summary-card">
+            <h5><i class="fas fa-chart-bar"></i> Loan Summary</h5>
+            <div class="row mt-3">
+                <div class="col-md-3">
+                    <div class="text-center">
+                        <div class="h4 text-primary" th:text="'$' + ${#aggregates.sum(loans.![amount])}"></div>
+                        <small class="text-muted">Total Borrowed</small>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="text-center">
+                        <div class="h4 text-success" th:text="'$' + ${#aggregates.sum(loans.![paidAmount])}"></div>
+                        <small class="text-muted">Total Paid</small>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="text-center">
+                        <div class="h4 text-warning" th:text="'$' + ${#aggregates.sum(loans.![outstandingBalance])}"></div>
+                        <small class="text-muted">Total Outstanding</small>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="text-center">
+                        <div class="h4" th:text="${#lists.size(loans.?[uiStatus == 'active'])}"></div>
+                        <small class="text-muted">Active Loans</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loans List -->
+        <h4 class="mb-4"><i class="fas fa-list"></i> Loan Details</h4>
+        
+        <div th:if="${loans.empty}">
+            <div class="alert alert-info text-center">
+                <i class="fas fa-info-circle fa-2x mb-3"></i>
+                <h5>No Loans Found</h5>
+                <p>This member doesn't have any loan records.</p>
+            </div>
+        </div>
+
+        <div th:each="loan : ${loans}" th:object="${loan}">
+            <div class="loan-card">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5 th:text="'Loan #' + *{id}"></h5>
+                        <p class="mb-1"><strong>Purpose:</strong> <span th:text="*{purpose}"></span></p>
+                        <p class="mb-1"><strong>Loan Date:</strong> <span th:text="${startDate != null} ? ${#temporals.format(startDate, 'dd MMM yyyy')} : 'N/A'"></span></p>
+                        <p class="mb-1"><strong>Due Date:</strong> <span th:text="${#temporals.format(loan.dueDate, 'dd MMM yyyy')}"></span></p>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="text-end">
+                                <span class="badge fs-6 p-2"
+                                th:text="*{uiStatus}"
+                                th:classappend="*{
+                                      uiStatus == 'active' ? ' bg-success' :
+                                      uiStatus == 'overdue' ? ' bg-danger' :
+                                      uiStatus == 'completed' ? ' bg-secondary' :
+                                      uiStatus == 'pending' ? ' bg-warning' :
+                                      uiStatus == 'rejected' ? ' bg-dark' : ' bg-primary'
+                                }">
+                          </span>
+
+                        </div>
+                        <div class="loan-details-row">
+                            <div class="row">
+                                <div class="col-6">
+                                    <small class="text-muted">Loan Amount</small>
+                                    <div class="h5" th:text="'$' + *{amount}"></div>
+                                </div>
+                                <div class="col-6">
+                                    <small class="text-muted">Outstanding</small>
+                                    <div class="h5" th:classappend="*{outstandingBalance} > 0 ? 'text-danger' : 'text-success'" 
+                                         th:text="'$' + *{outstandingBalance}">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Collapsible Details -->
+                <div class="mt-3">
+                    <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="collapse" 
+                            th:attr="data-bs-target='#details-' + *{id}">
+                        <i class="fas fa-chevron-down"></i> View Details
+                    </button>
+                    
+                    <div class="collapse mt-3" th:attr="id='details-' + *{id}">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <p><strong>Interest Rate:</strong> <span th:text="*{interestRate} + '%'"></span></p>
+                                <p><strong>Installment Amount:</strong> $<span th:text="*{monthlyInstallment}"></span></p>
+                            </div>
+                            <div class="col-md-4">
+                                <p><strong>Paid Amount:</strong> $<span th:text="*{paidAmount}"></span></p>
+                                <p><strong>Remaining Installments:</strong> <span th:text="*{outstandingBalance}"></span></p>
+                            </div>
+                            <div class="col-md-4">
+                                <p><strong>Loan Term:</strong> <span th:text="*{loanTerm} + ' months'"></span></p>
+                                <p><strong>Last Payment:</strong> 
+                                    <span th:text="${#temporals.format(*{lastPaymentDate}, 'dd MMM yyyy')}" 
+                                          th:if="*{lastPaymentDate} != null">N/A</span>
+                                    <span th:if="*{lastPaymentDate} == null">N/A</span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total Summary -->
+        <div class="total-section">
+            <div class="row">
+                <div class="col-md-4">
+                    <h6>TOTAL BORROWED</h6>
+                    <h3 th:text="'$' + ${#aggregates.sum(loans.![amount])}"></h3>
+                </div>
+                <div class="col-md-4">
+                    <h6>TOTAL REPAID</h6>
+                    <h3 class="text-success" th:text="'$' + ${#aggregates.sum(loans.![paidAmount])}"></h3>
+                </div>
+                <div class="col-md-4">
+                    <h6>BALANCE DUE</h6>
+                    <h3 th:classappend="${(#aggregates.sum(loans.![outstandingBalance]) != null and #aggregates.sum(loans.![outstandingBalance]) > 0) ? 'text-warning' : 'text-success'}"
+                        th:text="'$' + (${#aggregates.sum(loans.![outstandingBalance]) != null ? #aggregates.sum(loans.![outstandingBalance]) : 0})">
+                    </h3>
+
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer Actions -->
+        <div class="mt-4 d-flex justify-content-between">
+            <div>
+                <button class="btn back-btn" onclick="window.history.back()">
+                    <i class="fas fa-arrow-left"></i> Back to Members
+                </button>
+            </div>
+            <div>
+                <button class="btn btn-light me-2" onclick="window.print()">
+                    <i class="fas fa-print"></i> Print Statement
+                </button>
+                <a th:href="@{/admin/member/statement/pdf/{id}(id=${member.id})}"
+                    class="btn print-btn">
+                     <i class="fas fa-file-pdf"></i> Export as PDF
+                </a>
+
+            </div>
+        </div>
+
+        <!-- Footer Notes -->
+        <div class="mt-5 pt-4 border-top text-center text-muted">
+            <p class="mb-1">This is an auto-generated statement from Loan Management System</p>
+            <p class="mb-0">
+                For any queries, contact: support@sacco.com | Phone: +256741007182|Steve Sacco-HELP
+            </p>
+            <p class="mt-2">
+                <small>Statement ID: Steve Sacco Services-<span th:text="${member.id}"></span>-<span th:text="${#dates.format(#dates.createNow(), 'yyyyMMdd')}"></span></small>
+            </p>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // PDF generation function (to be integrated with JasperReports)
+        function generatePDF(memberId) {
+            // This would typically call your PDF generation endpoint
+            alert('PDF generation would be triggered for member ID: ' + memberId);
+            // window.location.href = '/admin/member/statement/pdf/' + memberId;
+        }
+        
+        // Auto-expand loan details if there are only a few loans
+        document.addEventListener('DOMContentLoaded', function() {
+            const loanCards = document.querySelectorAll('.loan-card');
+            if (loanCards.length <= 3) {
+                loanCards.forEach(card => {
+                    const collapseBtn = card.querySelector('[data-bs-toggle="collapse"]');
+                    if (collapseBtn) {
+                        const targetId = collapseBtn.getAttribute('data-bs-target');
+                        const target = document.querySelector(targetId);
+                        if (target) {
+                            new bootstrap.Collapse(target, { toggle: true });
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

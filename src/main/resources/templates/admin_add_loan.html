@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create New Loan | SACCO Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #1a73e8;
+            --success-color: #34a853;
+            --warning-color: #f9ab00;
+            --danger-color: #ea4335;
+            --info-color: #4285f4;
+            --light-bg: #f8f9fa;
+            --border-color: #e0e0e0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+        }
+        
+        .header {
+            background-color: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            padding: 1rem 0;
+            margin-bottom: 2rem;
+        }
+        
+        .loan-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            margin-bottom: 1.5rem;
+        }
+        
+        .card-header {
+            background-color: white;
+            border-bottom: 1px solid var(--border-color);
+            font-weight: 600;
+            padding: 1.25rem 1.5rem;
+            border-radius: 10px 10px 0 0 !important;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .member-info-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        .member-avatar {
+            width: 60px;
+            height: 60px;
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-right: 1.5rem;
+        }
+        
+        .form-section {
+            background-color: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border-color);
+        }
+        
+        .section-title {
+            color: var(--primary-color);
+            font-weight: 600;
+            margin-bottom: 1.25rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px solid rgba(26, 115, 232, 0.1);
+            display: flex;
+            align-items: center;
+        }
+        
+        .section-title i {
+            margin-right: 0.5rem;
+        }
+        
+        .form-label {
+            font-weight: 500;
+            color: #495057;
+            margin-bottom: 0.5rem;
+        }
+        
+        .form-control, .form-select {
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            padding: 0.75rem 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(26, 115, 232, 0.2);
+        }
+        
+        .input-group-text {
+            background-color: #f8f9fa;
+            border: 1px solid var(--border-color);
+            border-right: none;
+        }
+        
+        .input-group .form-control {
+            border-left: none;
+        }
+        
+        .currency-input {
+            position: relative;
+        }
+        
+        .currency-input span {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #495057;
+            font-weight: 500;
+            z-index: 3;
+        }
+        
+        .currency-input .form-control {
+            padding-left: 3.5rem;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #6c8ef5 100%);
+            border: none;
+            border-radius: 8px;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(26, 115, 232, 0.3);
+        }
+        
+        .btn-outline-secondary {
+            border-radius: 8px;
+            padding: 0.75rem 2rem;
+            font-weight: 500;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 0.4rem 1rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-left: 1rem;
+        }
+        
+        .status-active {
+            background-color: rgba(46, 204, 113, 0.1);
+            color: #2ecc71;
+            border: 1px solid #2ecc71;
+        }
+        
+        .status-inactive {
+            background-color: rgba(231, 76, 60, 0.1);
+            color: #e74c3c;
+            border: 1px solid #e74c3c;
+        }
+        
+        .required-field::after {
+            content: " *";
+            color: var(--danger-color);
+        }
+        
+        .help-text {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-top: 0.25rem;
+        }
+        
+        .calculation-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 10px;
+            padding: 1.25rem;
+            margin-top: 1rem;
+        }
+        
+        .calculation-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px dashed #dee2e6;
+        }
+        
+        .calculation-row:last-child {
+            border-bottom: none;
+            font-weight: 600;
+            color: var(--primary-color);
+            font-size: 1.1rem;
+        }
+        
+        .calculation-label {
+            color: #6c757d;
+        }
+        
+        .calculation-value {
+            font-weight: 500;
+        }
+        
+        .loan-type-card {
+            border: 2px solid transparent;
+            border-radius: 8px;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            height: 100%;
+            background-color: white;
+        }
+        
+        .loan-type-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+        }
+        
+        .loan-type-card.active {
+            border-color: var(--primary-color);
+            background-color: rgba(26, 115, 232, 0.05);
+        }
+        
+        .loan-type-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 0.75rem;
+        }
+        
+        .alert {
+            border-radius: 8px;
+            border: none;
+        }
+        
+        .alert-warning {
+            background-color: rgba(241, 196, 15, 0.1);
+            color: #f39c12;
+            border-left: 4px solid #f39c12;
+        }
+        
+        .alert-info {
+            background-color: rgba(52, 152, 219, 0.1);
+            color: #3498db;
+            border-left: 4px solid #3498db;
+        }
+        
+        .alert-success {
+            background-color: rgba(46, 204, 113, 0.1);
+            color: #2ecc71;
+            border-left: 4px solid #2ecc71;
+        }
+        
+        .slider-container {
+            padding: 0.5rem 0;
+        }
+        
+        .slider-value {
+            text-align: center;
+            font-weight: 600;
+            color: var(--primary-color);
+            font-size: 1.1rem;
+            margin-top: 0.5rem;
+        }
+        
+        .guarantor-section {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center">
+                    <i class="bi bi-bank fs-3 text-primary me-2"></i>
+                    <h4 class="mb-0">SACCO Management System</h4>
+                </div>
+                <div class="d-flex align-items-center">
+                    <span class="me-3">Admin User</span>
+                    <div class="dropdown">
+                        <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle"></i>
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a></li>
+                            <li><a class="dropdown-item" href="#"><i class="bi bi-people me-2"></i>All Members</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <!-- Back button -->
+        <div class="mb-4">
+            <a th:href="@{/admin/member/{id}(id=${member.id})}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i> Back to Member Profile
+            </a>
+        </div>
+        
+        <!-- Error Messages -->
+        <div th:if="${param.error == 'inactive-member'}" class="alert alert-warning mb-4">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            This member is inactive and cannot receive a loan. Please activate the member first.
+        </div>
+        
+        <div th:if="${param.error == 'active-loan-exists'}" class="alert alert-warning mb-4">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            This member already has an active loan. Please check the existing loan first.
+        </div>
+        
+        <div th:if="${param.error == 'exceeds-limit'}" class="alert alert-warning mb-4">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            The requested loan amount exceeds the member's maximum loan limit.
+        </div>
+        
+        <div class="loan-container">
+            <!-- Page Title -->
+            <div class="d-flex align-items-center mb-4">
+                <div class="me-3">
+                    <div class="rounded-circle bg-primary bg-opacity-10 p-3">
+                        <i class="bi bi-cash-coin text-primary fs-3"></i>
+                    </div>
+                </div>
+                <div>
+                    <h1 class="h3 mb-1">Create New Loan</h1>
+                    <p class="text-muted mb-0">Process a new loan application for a member</p>
+                </div>
+            </div>
+            
+            <!-- Member Information -->
+            <div class="member-info-card">
+                <div class="d-flex align-items-center">
+                    <div class="member-avatar" th:text="${#strings.substring(member.fullName,0,1)}">JD</div>
+                    <div class="flex-grow-1">
+                        <h5 class="mb-1" th:text="${member.fullName}">John Doe</h5>
+                        <div class="d-flex flex-wrap align-items-center">
+                            <div class="me-3">
+                                <i class="bi bi-person-badge me-1"></i>
+                                <span class="text-muted">Member ID:</span>
+                                <strong class="ms-1" th:text="${'MEM' + member.id}">MEM00123</strong>
+                            </div>
+                            <div class="me-3">
+                                <i class="bi bi-currency-exchange me-1"></i>
+                                <span class="text-muted">Monthly Income:</span>
+                                <strong class="ms-1" 
+                                        th:text="${member.monthlyIncome != null ? 'USh ' + #numbers.formatDecimal(member.monthlyIncome, 0, 'COMMA', 2, 'POINT') : 'Not set'}">
+                                    USh 150,000
+                                </strong>
+                            </div>
+                            <div>
+                                <span class="status-badge" 
+                                      th:classappend="${member.enabled} ? 'status-active' : 'status-inactive'"
+                                      th:text="${member.enabled} ? 'Active' : 'Inactive'">
+                                    Active
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Loan Application Form -->
+            <form th:action="@{/admin/loan/new/{memberId}(memberId=${member.id})}"
+                method="post"
+                id="loanForm">
+                
+                <!-- Loan Type Selection -->
+                <div class="form-section">
+                    <h5 class="section-title">
+                        <i class="bi bi-tags"></i> Loan Type
+                    </h5>
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <div class="loan-type-card active" id="typePersonal" onclick="selectLoanType('personal')">
+                                <div class="loan-type-icon" style="background-color: rgba(52, 152, 219, 0.1); color: #3498db;">
+                                    <i class="bi bi-person"></i>
+                                </div>
+                                <h6 class="mb-1">Personal Loan</h6>
+                                <p class="text-muted small mb-0">For personal expenses</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="loan-type-card" id="typeBusiness" onclick="selectLoanType('business')">
+                                <div class="loan-type-icon" style="background-color: rgba(46, 204, 113, 0.1); color: #2ecc71;">
+                                    <i class="bi bi-shop"></i>
+                                </div>
+                                <h6 class="mb-1">Business Loan</h6>
+                                <p class="text-muted small mb-0">For business expansion</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="loan-type-card" id="typeEmergency" onclick="selectLoanType('emergency')">
+                                <div class="loan-type-icon" style="background-color: rgba(231, 76, 60, 0.1); color: #e74c3c;">
+                                    <i class="bi bi-exclamation-triangle"></i>
+                                </div>
+                                <h6 class="mb-1">Emergency Loan</h6>
+                                <p class="text-muted small mb-0">Urgent financial needs</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="loan-type-card" id="typeEducation" onclick="selectLoanType('education')">
+                                <div class="loan-type-icon" style="background-color: rgba(155, 89, 182, 0.1); color: #9b59b6;">
+                                    <i class="bi bi-mortarboard"></i>
+                                </div>
+                                <h6 class="mb-1">Education Loan</h6>
+                                <p class="text-muted small mb-0">For school fees</p>
+                            </div>
+                        </div>
+                    </div>
+                    <input type="hidden" id="loanType" name="loanType" value="personal">
+                </div>
+                
+                <!-- Loan Amount & Details -->
+                <div class="form-section">
+                    <h5 class="section-title">
+                        <i class="bi bi-cash-stack"></i> Loan Details
+                    </h5>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label for="loanAmount" class="form-label required-field">Loan Amount (USh)</label>
+                            <div class="currency-input">
+                                <span>USh</span>
+                                <input type="number" class="form-control" id="loanAmount" name="amount" 
+                                       min="100000" max="1000000" step="100000" required 
+                                       placeholder="Enter loan amount" oninput="calculateLoanDetails()">
+                            </div>
+                            <div class="help-text">Minimum: USh 100,000 | Maximum: USh 1,000,000</div>
+                            
+                            <!-- Amount Slider -->
+                            <div class="slider-container mt-3">
+                                <input type="range" class="form-range" id="amountSlider" 
+                                       min="100000" max="1000000" step="100000" value="50000" 
+                                       oninput="updateAmountFromSlider(this.value)">
+                                <div class="slider-value" id="amountDisplay">USh 50,000</div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="repaymentPeriod" class="form-label required-field">Repayment Period (Months)</label>
+                            <select class="form-select" id="repaymentPeriod" name="repaymentPeriod" 
+                                    required onchange="calculateLoanDetails()">
+                                <option value="3">3 months</option>
+                                <option value="6" selected>6 months</option>
+                                <option value="12">12 months</option>
+                                <option value="24">24 months</option>
+                                <option value="36">36 months</option>
+                            </select>
+                            <div class="help-text">Select loan duration in months</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Interest Rate & Fees -->
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="interestRateDisplay" class="form-label required-field">Interest Rate (%)</label>
+                            <div class="col-md-4 mb-3">
+                                
+                                <input type="text" class="form-control" id="interestRateDisplay" value="12%" readonly>
+                            </div>
+
+                        </div>
+                        
+                        <div class="col-md-4 mb-3">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Processing Fee Rate</label>
+                                <input type="text" class="form-control" id="processingFeeDisplay" value="5%" readonly>
+                            </div>
+
+                        </div>
+                        
+                        <div class="col-md-4 mb-3">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Insurance Rate</label>
+                                <input type="text" class="form-control" id="insuranceFeeDisplay" value="10%" readonly>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Loan Calculations Preview -->
+                <div class="form-section">
+                    <h5 class="section-title">
+                        <i class="bi bi-calculator"></i> Loan Calculations
+                    </h5>
+                    <div class="calculation-card">
+                        <div class="calculation-row">
+                            <span class="calculation-label">Principal Amount:</span>
+                            <span class="calculation-value" id="principalAmount">USh 50,000</span>
+                        </div>
+                        <div class="calculation-row">
+                            <span class="calculation-label">Interest (12%):</span>
+                            <span class="calculation-value" id="interestAmount">USh 6,000</span>
+                        </div>
+                        <div class="calculation-row">
+                            <span class="calculation-label">Processing Fee (2%):</span>
+                            <span class="calculation-value" id="processingAmount">USh 1,000</span>
+                        </div>
+                        <div class="calculation-row">
+                            <span class="calculation-label">Insurance Fee (1.5%):</span>
+                            <span class="calculation-value" id="insuranceAmount">USh 750</span>
+                        </div>
+                        <div class="calculation-row">
+                            <span class="calculation-label">Total Loan Amount:</span>
+                            <span class="calculation-value" id="totalAmount">USh 57,750</span>
+                        </div>
+                        <div class="calculation-row">
+                            <span class="calculation-label">Monthly Installment:</span>
+                            <span class="calculation-value" id="monthlyInstallment">USh 9,625</span>
+                        </div>
+                        <div class="calculation-row">
+                            <span class="calculation-label">Total Repayment:</span>
+                            <span class="calculation-value" id="totalRepayment">USh 57,750</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Loan Limit Check -->
+                    <div th:if="${member.monthlyIncome != null}" class="mt-3">
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle me-2"></i>
+                            <div>
+                                <strong>Loan Limit Check:</strong>
+                                <div class="small mt-1">
+                                    Monthly income: <strong th:text="${'USh ' + #numbers.formatDecimal(member.monthlyIncome, 0, 'COMMA', 2, 'POINT')}">KSh 150,000</strong> | 
+                                    Recommended max loan: <strong id="recommendedLimit">USh 300,000</strong> | 
+                                    Installment ratio: <span id="installmentRatio">6.4%</span> of income
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Additional Information -->
+                <div class="form-section">
+                    <h5 class="section-title">
+                        <i class="bi bi-file-text"></i> Additional Information
+                    </h5>
+                    
+                    <div class="mb-3">
+                        <label for="purpose" class="form-label required-field">Loan Purpose</label>
+                        <textarea class="form-control" id="purpose" name="purpose" 
+                                  rows="3" placeholder="Describe the purpose of this loan" required></textarea>
+                        <div class="help-text">Please provide detailed explanation of how the loan will be used</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="collateral" class="form-label">Collateral Description</label>
+                        <textarea class="form-control" id="collateral" name="collateral" 
+                                  rows="2" placeholder="Describe any collateral provided"></textarea>
+                        <div class="help-text">Optional: List any assets provided as security for the loan</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="guarantor" class="form-label">Guarantor Information</label>
+                        <div class="guarantor-section">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <input type="text" class="form-control mb-2" id="guarantorName" 
+                                           name="guarantorName" placeholder="Guarantor Full Name">
+                                </div>
+                                <div class="col-md-6">
+                                    <input type="text" class="form-control mb-2" id="guarantorId" 
+                                           name="guarantorId" placeholder="Guarantor ID Number">
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <input type="text" class="form-control" id="guarantorPhone" 
+                                           name="guarantorPhone" placeholder="Guarantor Phone Number">
+                                </div>
+                                <div class="col-md-6">
+                                    <input type="text" class="form-control" id="guarantorRelationship" 
+                                           name="guarantorRelationship" placeholder="Relationship to Member">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="disbursementDate" class="form-label required-field">Disbursement Date</label>
+                            <input type="date" class="form-control" id="disbursementDate" name="disbursementDate" 
+                                   required th:value="${#temporals.format(#temporals.createToday(), 'yyyy-MM-dd')}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="firstRepaymentDate" class="form-label required-field">First Repayment Date</label>
+                            <input type="date" class="form-control" id="firstRepaymentDate" name="firstRepaymentDate" 
+                                   required th:value="${#temporals.format(#temporals.createToday().plusDays(30), 'yyyy-MM-dd')}">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Terms & Conditions -->
+                <div class="form-section">
+                    <h5 class="section-title">
+                        <i class="bi bi-check-circle"></i> Terms & Conditions
+                    </h5>
+                    
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="termsAccepted" required>
+                        <label class="form-check-label" for="termsAccepted">
+                            I confirm that all information provided is accurate and I understand the loan terms
+                        </label>
+                    </div>
+                    
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="disclosureAccepted" required>
+                        <label class="form-check-label" for="disclosureAccepted">
+                            The member has been informed of all fees, charges, and repayment terms
+                        </label>
+                    </div>
+                    
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="authorizationAccepted" required>
+                        <label class="form-check-label" for="authorizationAccepted">
+                            I authorize the disbursement of this loan to the member's account
+                        </label>
+                    </div>
+                </div>
+                
+                <!-- Form Actions -->
+                <div class="d-flex justify-content-between align-items-center pt-3 border-top mt-4">
+                    <div>
+                        <button type="button" class="btn btn-outline-secondary" onclick="window.history.back()">
+                            <i class="bi bi-x-circle me-1"></i> Cancel
+                        </button>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-outline-primary" onclick="previewLoan()">
+                            <i class="bi bi-eye me-1"></i> Preview
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle me-1"></i> Create Loan
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Footer -->
+    <footer class="mt-5 py-3 border-top text-center">
+        <div class="container">
+            <p class="text-muted mb-0">&copy; 2023 SACCO Management System. All rights reserved.</p>
+        </div>
+    </footer>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+   
+    const loanTypes = {
+        'personal': { interest: 12, processing: 2, insurance: 1.5 },
+        'business': { interest: 10, processing: 3, insurance: 2 },
+        'emergency': { interest: 15, processing: 1, insurance: 1 },
+        'education': { interest: 8, processing: 1, insurance: 0.5 }
+    };
+
+    // --- Initialize on page load ---
+    window.addEventListener('DOMContentLoaded', () => {
+        const today = new Date();
+        const nextMonth = new Date(today.getFullYear(), today.getMonth() + 1, today.getDate());
+        document.getElementById('disbursementDate').valueAsDate = today;
+        document.getElementById('firstRepaymentDate').valueAsDate = nextMonth;
+
+        // Format number inputs
+        document.querySelectorAll('input[type="number"]').forEach(input => {
+            input.addEventListener('blur', () => {
+                if (input.value) input.value = parseFloat(input.value).toFixed(2);
+            });
+        });
+
+        calculateLoanDetails();
+    });
+    function applyRates(type) {
+        const rates = loanTypes[type];
+        if (!rates) return;
+
+        document.getElementById('interestRateDisplay').value =
+            rates.interest + '% (System-defined)';
+
+        document.getElementById('processingFeeDisplay').value =
+            rates.processing + '% (System-defined)';
+
+        document.getElementById('insuranceFeeDisplay').value =
+            rates.insurance + '% (System-defined)';
+    }
+
+
+    // --- Select loan type ---
+    function selectLoanType(type) {
+        document.querySelectorAll('.loan-type-card').forEach(card => card.classList.remove('active'));
+        document.getElementById('type' + type.charAt(0).toUpperCase() + type.slice(1)).classList.add('active');
+        document.getElementById('loanType').value = type;
+
+        if (loanTypes[type]) {
+            INTEREST_RATE = loanTypes[type].interest;
+            PROCESSING_RATE = loanTypes[type].processing;
+            INSURANCE_RATE = loanTypes[type].insurance;
+            document.getElementById('interestRate').value = (INTEREST_RATE * 100) + '% (System-defined)';
+            applyRates(type);
+            calculateLoanDetails();
+        }
+    }
+
+    // --- Calculate loan details ---
+    function calculateLoanDetails() {
+        const amount = parseFloat(document.getElementById('loanAmount').value) || 0;
+        const months = parseInt(document.getElementById('repaymentPeriod').value) || 1;
+
+        const interest = amount * INTEREST_RATE;
+        const processing = amount * PROCESSING_RATE;
+        const insurance = amount * INSURANCE_RATE;
+        const totalAmount = amount + interest + processing + insurance;
+        const monthlyInstallment = totalAmount / months;
+
+        document.getElementById('principalAmount').innerText = formatCurrency(amount);
+        document.getElementById('interestAmount').innerText = formatCurrency(interest);
+        document.getElementById('processingAmount').innerText = formatCurrency(processing);
+        document.getElementById('insuranceAmount').innerText = formatCurrency(insurance);
+        document.getElementById('totalAmount').innerText = formatCurrency(totalAmount);
+        document.getElementById('monthlyInstallment').innerText = formatCurrency(monthlyInstallment);
+        document.getElementById('totalRepayment').innerText = formatCurrency(totalAmount);
+
+        // Update slider
+        document.getElementById('amountSlider').value = amount;
+        document.getElementById('amountDisplay').innerText = formatCurrency(amount);
+
+        // --- Recommended loan limit and ratio ---
+        const income = /*[[${member.monthlyIncome}]]*/ 0; // Thymeleaf will replace this
+        if (income > 0) {
+            const recommendedLimit = income * 12; // max loan = 12x monthly income
+            document.getElementById('recommendedLimit').innerText = formatCurrency(recommendedLimit);
+
+            const ratio = (monthlyInstallment / income) * 100;
+            const ratioEl = document.getElementById('installmentRatio');
+            ratioEl.innerText = ratio.toFixed(1) + '%';
+            if (ratio > 40) ratioEl.className = 'text-danger fw-bold';
+            else if (ratio > 30) ratioEl.className = 'text-warning';
+            else ratioEl.className = 'text-success';
+
+            if (amount > recommendedLimit) {
+                showWarning(`Loan amount exceeds recommended limit of ${formatCurrency(recommendedLimit)}`);
+            }
+        }
+    }
+
+    // --- Slider sync ---
+    function updateAmountFromSlider(value) {
+        document.getElementById('loanAmount').value = value;
+        document.getElementById('amountDisplay').innerText = formatCurrency(value);
+        calculateLoanDetails();
+    }
+
+    // --- Currency formatter ---
+    function formatCurrency(amount) {
+        return 'USh ' + parseFloat(amount).toLocaleString('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    // --- Warning display ---
+    function showWarning(message) {
+        const existing = document.querySelector('.alert-warning.mt-2');
+        if (existing) existing.remove();
+        const div = document.createElement('div');
+        div.className = 'alert alert-warning mt-2';
+        div.innerHTML = `<i class="bi bi-exclamation-triangle me-2"></i>${message}`;
+        document.getElementById('loanAmount').parentNode.appendChild(div);
+    }
+
+    // --- Loan preview ---
+    function previewLoan() {
+        if (!validateForm()) return;
+
+        const formData = {
+            member: document.querySelector('.member-info-card h5').textContent,
+            amount: document.getElementById('loanAmount').value,
+            period: document.getElementById('repaymentPeriod').value,
+            interest: document.getElementById('interestRate').value,
+            monthlyInstallment: document.getElementById('monthlyInstallment').textContent,
+            totalRepayment: document.getElementById('totalRepayment').textContent,
+            purpose: document.getElementById('purpose').value
+        };
+
+        const previewMessage = `
+    Loan Preview:
+    -----------------
+    Member: ${formData.member}
+    Amount: ${formatCurrency(parseFloat(formData.amount))}
+    Period: ${formData.period} months
+    Interest: ${formData.interest}
+    Monthly Installment: ${formData.monthlyInstallment}
+    Total Repayment: ${formData.totalRepayment}
+    -----------------
+    Purpose: ${formData.purpose.substring(0, 100)}...
+    `;
+
+        if (confirm(previewMessage + '\n\nProceed with loan creation?')) {
+            document.getElementById('loanForm').submit();
+        }
+    }
+
+    // --- Form validation ---
+    function validateForm() {
+        const amount = parseFloat(document.getElementById('loanAmount').value) || 0;
+        if (amount < 100000 || amount > 1000000) {
+            alert('Loan amount must be between USh 100,000 and USh 1,000,000');
+            return false;
+        }
+
+        const requiredFields = document.querySelectorAll('[required]');
+        for (let field of requiredFields) {
+            if (!field.value.trim()) {
+                alert('Please fill in all required fields');
+                field.focus();
+                return false;
+            }
+        }
+
+        const terms = ['termsAccepted', 'disclosureAccepted', 'authorizationAccepted'];
+        for (let id of terms) {
+            const el = document.getElementById(id);
+            if (el && !el.checked) {
+                alert('Please accept all terms and conditions');
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    // --- Form submission ---
+    document.getElementById('loanForm').addEventListener('submit', function(e) {
+        if (!validateForm()) e.preventDefault();
+        else if (!confirm('Create this loan for ' + document.querySelector('.member-info-card h5').textContent + '?')) e.preventDefault();
+    });
+</script>
+<script>
+// --- Amount input and slider sync ---
+const loanAmountInput = document.getElementById('loanAmount');
+const amountSlider = document.getElementById('amountSlider');
+const amountDisplay = document.getElementById('amountDisplay');
+
+// When slider changes
+amountSlider.addEventListener('input', () => {
+    let value = parseFloat(amountSlider.value);
+    loanAmountInput.value = value.toFixed(2);
+    amountDisplay.innerText = formatCurrency(value);
+    calculateLoanDetails();
+});
+
+// When input changes
+loanAmountInput.addEventListener('input', () => {
+    let value = parseFloat(loanAmountInput.value) || 0;
+
+    // Ensure within min/max
+    if (value < parseFloat(loanAmountInput.min)) value = parseFloat(loanAmountInput.min);
+    if (value > parseFloat(loanAmountInput.max)) value = parseFloat(loanAmountInput.max);
+
+    // Update slider
+    amountSlider.value = value;
+
+    // Update display
+    amountDisplay.innerText = formatCurrency(value);
+
+    // Recalculate loan
+    calculateLoanDetails();
+});
+
+// Blur formatting for nicer display
+loanAmountInput.addEventListener('blur', () => {
+    let value = parseFloat(loanAmountInput.value) || 0;
+    loanAmountInput.value = value.toFixed(2);
+    amountDisplay.innerText = formatCurrency(value);
+});
+</script>
+
+
+
+</body>
+</html>

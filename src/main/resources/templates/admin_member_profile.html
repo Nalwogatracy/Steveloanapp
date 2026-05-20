@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Member Profile | SACCO Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #1a73e8;
+            --success-color: #34a853;
+            --warning-color: #f9ab00;
+            --danger-color: #ea4335;
+            --info-color: #4285f4;
+            --light-bg: #f8f9fa;
+            --border-color: #e0e0e0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+        }
+        
+        .header {
+            background-color: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            padding: 1rem 0;
+            margin-bottom: 2rem;
+        }
+        
+        .member-profile-header {
+            background: linear-gradient(135deg, #1a73e8 0%, #6c8ef5 100%);
+            color: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .profile-icon {
+            width: 80px;
+            height: 80px;
+            background-color: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            margin-right: 1.5rem;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            margin-bottom: 1.5rem;
+            transition: transform 0.2s;
+        }
+        
+        .card:hover {
+            transform: translateY(-3px);
+        }
+        
+        .card-header {
+            background-color: white;
+            border-bottom: 1px solid var(--border-color);
+            font-weight: 600;
+            padding: 1rem 1.25rem;
+            border-radius: 10px 10px 0 0 !important;
+        }
+        
+        .summary-card {
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        .loan-card {
+            border-left: 4px solid var(--info-color);
+        }
+        
+        .status-badge {
+            padding: 0.35rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .status-active {
+            background-color: rgba(52, 168, 83, 0.1);
+            color: var(--success-color);
+        }
+        
+        .status-pending {
+            background-color: rgba(249, 171, 0, 0.1);
+            color: var(--warning-color);
+        }
+        
+        .status-overdue {
+            background-color: rgba(234, 67, 53, 0.1);
+            color: var(--danger-color);
+        }
+        
+        .status-closed {
+            background-color: rgba(128, 128, 128, 0.1);
+            color: #666;
+        }
+        
+        .btn-action {
+            border-radius: 6px;
+            padding: 0.4rem 0.9rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .table th {
+            border-top: none;
+            font-weight: 600;
+            color: #555;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .table td {
+            vertical-align: middle;
+            padding: 1rem 0.75rem;
+        }
+        
+        .loan-id {
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        @media (max-width: 768px) {
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center">
+                    <i class="bi bi-bank fs-3 text-primary me-2"></i>
+                    <h4 class="mb-0">SACCO Management System</h4>
+                </div>
+                <div class="d-flex align-items-center">
+                    <span class="me-3">Admin User</span>
+                    <div class="dropdown">
+                        <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle"></i>
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a></li>
+                            <li><a class="dropdown-item" href="#"><i class="bi bi-gear me-2"></i>Settings</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <!-- Back button -->
+        <div class="mb-3">
+            <!-- <a href="@{/admin/dashboard}" class="btn btn-outline-secondary btn-action">
+                <i class="bi bi-arrow-left me-1"></i> Back to Members
+            </a> -->
+            <button class="btn btn-outline-secondary btn-action" onclick="window.history.back()">
+                <i class="fas fa-arrow-left"></i> Back to Members
+            </button>
+        </div>
+        
+        <!-- Member Profile Header -->
+        <div class="member-profile-header">
+            <div class="d-flex align-items-center">
+                <div class="profile-icon">
+                    <i class="bi bi-person-fill"></i>
+                </div>
+                <div class="flex-grow-1">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h2 class="mb-1" th:text="${member.fullName}">John Doe</h2>
+                            <p class="mb-1">
+                                <i class="bi bi-person-badge me-1"></i>
+                                Member ID: <span th:text="${member.id}">M00123</span>
+                            </p>
+                            <p class="mb-0">
+                                <i class="bi bi-envelope me-1"></i>
+                                <span th:text="${member.email}">john.doe@example.com</span>
+                                <span class="mx-2">|</span>
+                                <i class="bi bi-telephone me-1"></i>
+                                <span th:text="${member.phoneNumber}">+254 712 345 678</span>
+                            </p>
+                        </div>
+                        <div class="text-end">
+                            <span class="status-badge status-active"
+                                  th:classappend="${member.enabled} ? 'status-active' : 'status-pending'" 
+                                  th:text="${member.enabled} ? 'Active Member' : 'Inactive Member'">>Active Member</span>
+                            <p class="mt-2 mb-0">
+                                <small>Joined: <span th:text="${#temporals.format(member.joinDate, 'dd MMM yyyy')}">15 Jan 2022</span></small>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Quick Stats -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card summary-card h-100">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center">
+                            <div class="rounded-circle bg-primary bg-opacity-10 p-3 me-3">
+                                <i class="bi bi-wallet2 text-primary fs-4"></i>
+                            </div>
+                            <div>
+                                <p class="stat-label">Total Loans</p>
+                                <p class="stat-number mb-0" th:text="${'USh ' + #numbers.formatDecimal(totalLoanAmount, 0, 'COMMA', 2, 'POINT')}">KSh 450,000</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card summary-card h-100">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center">
+                            <div class="rounded-circle bg-warning bg-opacity-10 p-3 me-3">
+                                <i class="bi bi-currency-exchange text-warning fs-4"></i>
+                            </div>
+                            <div>
+                                <p class="stat-label">Outstanding Balance</p>
+                                <p class="stat-number mb-0" th:text="${'USh ' + #numbers.formatDecimal(totalOutstanding, 0, 'COMMA', 2, 'POINT')}">KSh 120,500</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card summary-card h-100">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center">
+                            <div class="rounded-circle bg-info bg-opacity-10 p-3 me-3">
+                                <i class="bi bi-file-earmark-text text-info fs-4"></i>
+                            </div>
+                            <div>
+                                <p class="stat-label">Active Loans</p>
+                                <p class="stat-number mb-0" th:text="${loans.?[uiStatus == 'active' or uiStatus == 'overdue' or uiStatus == 'approved'].size()}">3</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card summary-card h-100">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center">
+                            <div class="rounded-circle bg-success bg-opacity-10 p-3 me-3">
+                                <i class="bi bi-check-circle text-success fs-4"></i>
+                            </div>
+                            <div>
+                                <p class="stat-label">Paid Off Loans</p>
+                                <p class="stat-number mb-0" th:text="${loans.?[uiStatus == 'completed'].size()}">2</p>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+        </div>
+        
+        <div class="row">
+            <!-- Member Details -->
+            <div class="col-lg-4">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="bi bi-info-circle me-2"></i> Member Details
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <p class="mb-1"><strong>Full Name:</strong></p>
+                            <p th:text="${member.fullName}">John Doe</p>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <p class="mb-1"><strong>ID Number:</strong></p>
+                            <p th:text="${member.idNumber != null ? member.idNumber : 'N/A'}">12345678</p>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <p class="mb-1"><strong>Email Address:</strong></p>
+                            <p th:text="${member.email}">john.doe@example.com</p>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <p class="mb-1"><strong>Phone Number:</strong></p>
+                            <p th:text="${member.phoneNumber != null ? member.phoneNumber : 'N/A'}">+254 712 345 678</p>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <p class="mb-1"><strong>Address:</strong></p>
+                            <p th:text="${member.address != null ? member.address : 'N/A'}">123 Main Street</p>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <p class="mb-1"><strong>Employment:</strong></p>
+                            <p th:text="${member.employement != null ? member.employement : 'N/A'}">ABC Company Ltd</p>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <p class="mb-1"><strong>Monthly Income:</strong></p>
+                            <p th:text="${member.monthlyIncome != null ? 'USh ' + #numbers.formatDecimal(member.monthlyIncome, 0, 'COMMA', 2, 'POINT') : 'N/A'}">KSh 150,000</p>
+                        </div>
+                        
+                        <div class="mb-0">
+                            <p class="mb-1"><strong>Member Since:</strong></p>
+                            <p th:text="${#temporals.format(member.joinDate, 'dd MMMM yyyy')}">15 January 2022</p>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent">
+                        <div class="action-buttons">
+                            <button class="btn btn-primary btn-action" th:onclick="'window.location.href=\'/admin/member/edit/' + ${member.id} + '\';'">
+                                <i class="bi bi-pencil me-1"></i> Edit Profile
+                            </button>
+                            <button class="btn btn-outline-primary btn-action" th:onclick="'window.location.href=\'/admin/member/message/' + ${member.id} + '\';'">
+                                <i class="bi bi-envelope me-1"></i> Send Message
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Quick Actions -->
+                <div class="card">
+                    <div class="card-header">
+                        <i class="bi bi-lightning me-2"></i> Quick Actions
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-success btn-action" th:onclick="'window.location.href=\'/admin/loan/new/' + ${member.id} + '\';'">
+                                <i class="bi bi-plus-circle me-1"></i> New Loan Application
+                            </button>
+                            <button class="btn btn-primary btn-action" th:onclick="'window.location.href=\'/admin/savings/' + ${member.id} + '\';'">
+                                <i class="bi bi-piggy-bank me-1"></i> Savings Account
+                            </button>
+                            <button class="btn btn-warning btn-action" th:onclick="'window.location.href=\'/admin/member/transactions/' + ${member.id} + '\';'">
+                                <i class="bi bi-clock-history me-1"></i> View Transaction History
+                            </button>
+                            <button class="btn btn-info btn-action" th:onclick="'window.location.href=\'/admin/member/statement/' + ${member.id} + '\';'">
+                                <i class="bi bi-file-earmark-text me-1"></i> Generate Statement
+                            </button>
+                            <form th:action="@{${member.enabled} 
+                                    ? '/admin/deactivate-member/' + ${member.id} 
+                                    : '/admin/activate-member/' + ${member.id}}"
+                                  method="post"
+                                  style="display:inline">
+
+                                <button type="submit"
+                                        class="btn btn-action"
+                                        th:classappend="${member.enabled} ? 'btn-outline-danger' : 'btn-outline-success'">
+                                    <i class="bi me-1"
+                                       th:classappend="${member.enabled} ? 'bi-person-x' : 'bi-person-check'"></i>
+                                    <span th:text="${member.enabled} ? 'Deactivate Account' : 'Activate Account'"></span>
+                                </button>
+                            </form>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Loan History -->
+            <div class="col-lg-8">
+                <div class="card loan-card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <div>
+                            <i class="bi bi-clipboard-data me-2"></i> Loan History
+                        </div>
+                        <div>
+                            <span class="badge bg-primary rounded-pill" th:text="${totalLoans}">5</span> total loans
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Loan ID</th>
+                                        <th>Amount</th>
+                                        <th>Outstanding</th>
+                                        <th>Date Applied</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="loan : ${loans}">
+                                        <td class="loan-id" th:text="${'LN-' + loan.id}">LN-00123</td>
+                                        <td th:text="${'USh ' + #numbers.formatDecimal(loan.amount, 0, 'COMMA', 2, 'POINT')}">KSh 100,000</td>
+                                        <td th:text="${'USh ' + #numbers.formatDecimal(loan.outstandingBalance, 0, 'COMMA', 2, 'POINT')}">KSh 25,000</td>
+                                        <td th:text="${#temporals.format(loan.startDate, 'dd/MM/yyyy')}">15/03/2023</td>
+                                        <td>
+                                            <span th:classappend="${loan.uiStatus == 'active' ? 'status-badge status-active' :
+                                                            loan.uiStatus == 'overdue' ? 'status-badge status-overdue' :
+                                                            loan.uiStatus == 'completed' ? 'status-badge status-closed' :
+                                                            loan.uiStatus == 'pending' ? 'status-badge status-pending' :
+                                                            'status-badge status-closed'}"
+                                           th:text="${loan.uiStatus}">ACTIVE</span>
+
+                                        </td>
+                                        <td>
+                                            <div class="action-buttons">
+                                                <button class="btn btn-sm btn-outline-primary" th:onclick="'window.location.href=\'/admin/loan/' + ${member.id} + '\';'">
+                                                    <i class="bi bi-eye"></i>
+                                                </button>
+                                                <!--<button class="btn btn-sm btn-outline-success">
+                                                    <i class="bi bi-pencil"></i>
+                                                </button> !-->
+                                                <button class="btn btn-sm btn-outline-info" th:onclick="'window.location.href=\'/admin/member/statement/' + ${member.id} + '\';'">
+                                                    <i class="bi bi-receipt"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr th:if="${loans.isEmpty()}">
+                                        <td colspan="6" class="text-center py-4">
+                                            <i class="bi bi-clipboard-x fs-1 text-muted d-block mb-2"></i>
+                                            <p class="text-muted">No loan records found for this member</p>
+                                            <button class="btn btn-primary">Create First Loan</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <small class="text-muted">
+                                    Showing <span th:text="${loans.size()}">5</span>
+                                    of <span th:text="${totalLoans}">12</span> loans
+                                </small>
+
+                            </div>
+                            <div>
+                                <a class="btn btn-sm btn-outline-primary"
+                                    th:href="@{/admin/member/{id}/loans(id=${member.id})}">
+                                     View Full Loan History
+                                </a>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Loan Summary Chart Placeholder -->
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <i class="bi bi-bar-chart me-2"></i> Loan Repayment Progress
+                    </div>
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-md-8">
+                                <canvas id="loanChart" height="200"></canvas>
+
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <p class="mb-1 stat-label">On-time Payments</p>
+                                    <p class="stat-number">92%</p>
+                                </div>
+                                <div class="mb-3">
+                                    <p class="mb-1 stat-label">Avg. Loan Duration</p>
+                                    <p class="stat-number">18 months</p>
+                                </div>
+                                <div class="mb-0">
+                                    <p class="mb-1 stat-label">Default Rate</p>
+                                    <p class="stat-number">3.2%</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Footer -->
+    <footer class="mt-5 py-3 border-top text-center">
+        <div class="container">
+            <p class="text-muted mb-0">&copy; 2023 SACCO Management System. All rights reserved.</p>
+        </div>
+    </footer>
+    
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <script th:inline="javascript">
+/*<![CDATA[*/
+document.addEventListener("DOMContentLoaded", function () {
+
+    const loanLabels = [[${loanLabels}]] || [];
+    const loanAmounts = [[${loanAmounts}]] || [];
+    const outstandingBalances = [[${outstandingBalances}]] || [];
+
+    if (!document.getElementById('loanChart')) return;
+
+    const ctx = document.getElementById('loanChart').getContext('2d');
+
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: loanLabels,
+            datasets: [
+                {
+                    label: 'Loan Amount',
+                    data: loanAmounts
+                },
+                {
+                    label: 'Outstanding Balance',
+                    data: outstandingBalances
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+});
+/*]]>*/
+</script>
+
+</body>
+</html>

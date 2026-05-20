@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Full Loan History</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #1a73e8;
+            --success-color: #34a853;
+            --warning-color: #f9ab00;
+            --danger-color: #ea4335;
+            --info-color: #4285f4;
+            --light-bg: #f8f9fa;
+            --border-color: #e0e0e0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+        }
+        
+        .header {
+            background-color: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            padding: 1rem 0;
+            margin-bottom: 2rem;
+        }
+        
+        .member-profile-header {
+            background: linear-gradient(135deg, #1a73e8 0%, #6c8ef5 100%);
+            color: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .profile-icon {
+            width: 80px;
+            height: 80px;
+            background-color: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            margin-right: 1.5rem;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            margin-bottom: 1.5rem;
+            transition: transform 0.2s;
+        }
+        
+        .card:hover {
+            transform: translateY(-3px);
+        }
+        
+        .card-header {
+            background-color: white;
+            border-bottom: 1px solid var(--border-color);
+            font-weight: 600;
+            padding: 1rem 1.25rem;
+            border-radius: 10px 10px 0 0 !important;
+        }
+        
+        .summary-card {
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        .loan-card {
+            border-left: 4px solid var(--info-color);
+        }
+        
+        .status-badge {
+            padding: 0.35rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .status-active {
+            background-color: rgba(52, 168, 83, 0.1);
+            color: var(--success-color);
+        }
+        
+        .status-pending {
+            background-color: rgba(249, 171, 0, 0.1);
+            color: var(--warning-color);
+        }
+        
+        .status-overdue {
+            background-color: rgba(234, 67, 53, 0.1);
+            color: var(--danger-color);
+        }
+        
+        .status-closed {
+            background-color: rgba(128, 128, 128, 0.1);
+            color: #666;
+        }
+        
+        .btn-action {
+            border-radius: 6px;
+            padding: 0.4rem 0.9rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .table th {
+            border-top: none;
+            font-weight: 600;
+            color: #555;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .table td {
+            vertical-align: middle;
+            padding: 1rem 0.75rem;
+        }
+        
+        .loan-id {
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        @media (max-width: 768px) {
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container-fluid mt-4">
+
+    <!-- PAGE HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h4 class="mb-0">
+                <i class="bi bi-clipboard-data me-2"></i>
+                Loan History
+            </h4>
+            <small class="text-muted">
+                Member:
+                <strong th:text="${member.fullName}">John Doe</strong>
+            </small>
+        </div>
+
+        <div>
+            <a th:href="@{/admin/member/{id}(id=${member.id})}"
+               class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Back to Member
+            </a>
+        </div>
+    </div>
+
+    <!-- LOAN TABLE CARD -->
+    <div class="card shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <div>
+                <i class="bi bi-list-check me-2"></i>
+                All Loans
+            </div>
+            <div>
+                <span class="badge bg-primary rounded-pill"
+                      th:text="${loans.size()}">0</span> total loans
+            </div>
+        </div>
+
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead class="table-light">
+                    <tr>
+                        <th>Loan ID</th>
+                        <th>Amount</th>
+                        <th>Outstanding</th>
+                        <th>Date Applied</th>
+                        <th>Status</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+                    <tr th:each="loan : ${loans}">
+                        <td class="loan-id fw-semibold"
+                            th:text="${'LN-' + loan.id}">
+                            LN-00123
+                        </td>
+
+                        <td th:text="${'USh ' + #numbers.formatDecimal(loan.amount, 0, 'COMMA', 2, 'POINT')}">
+                            USh 100,000
+                        </td>
+
+                        <td th:text="${'USh ' + #numbers.formatDecimal(loan.outstandingBalance, 0, 'COMMA', 2, 'POINT')}">
+                            USh 25,000
+                        </td>
+
+                        <td th:text="${#temporals.format(loan.startDate, 'dd/MM/yyyy')}">
+                            15/03/2023
+                        </td>
+
+                        <td>
+                            <span th:classappend="${loan.uiStatus == 'active' ? 'status-badge status-active' :
+                                    loan.uiStatus == 'overdue' ? 'status-badge status-overdue' :
+                                    loan.uiStatus == 'completed' ? 'status-badge status-closed' :
+                                    loan.uiStatus == 'pending' ? 'status-badge status-pending' :
+                                    'status-badge status-closed'}"
+                                  th:text="${loan.uiStatus}">
+                                ACTIVE
+                            </span>
+                        </td>
+
+                        <td class="text-center">
+                            <div class="btn-group btn-group-sm">
+                                <a class="btn btn-outline-primary"
+                                   th:href="@{/admin/loan/{id}(id=${loan.id})}">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                               <!-- <a class="btn btn-outline-success"
+                                   th:href="@{/admin/loan/edit/{id}(id=${loan.id})}">
+                                    <i class="bi bi-pencil"></i>
+                                </a> !-->
+                                <a class="btn btn-outline-info"
+                                   th:href="@{/admin/loan/{id}/repayments(id=${loan.id})}">
+                                    <i class="bi bi-receipt"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- EMPTY STATE -->
+                    <tr th:if="${loans.isEmpty()}">
+                        <td colspan="6" class="text-center py-5">
+                            <i class="bi bi-clipboard-x fs-1 text-muted d-block mb-2"></i>
+                            <p class="text-muted mb-3">No loan records found for this member</p>
+                            <a class="btn btn-primary"
+                               th:href="@{/admin/loan/create(memberId=${member.id})}">
+                                Create First Loan
+                            </a>
+                        </td>
+                    </tr>
+
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="card-footer bg-transparent text-muted small">
+            Showing <strong th:text="${loans.size()}">0</strong> loans
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

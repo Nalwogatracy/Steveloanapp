@@ -1,0 +1,2101 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Steve SACCO | Member Portal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Custom Design System - Unique Colors & Variables */
+        :root {
+            --primary-dark: #0c2d57;
+            --primary-main: #1e4a8a;
+            --primary-light: #2d6bc4;
+            --accent-teal: #00a8a8;
+            --accent-gold: #d4af37;
+            --accent-coral: #ff6b6b;
+            --neutral-dark: #2c3e50;
+            --neutral-medium: #7f8c8d;
+            --neutral-light: #ecf0f1;
+            --success-emerald: #27ae60;
+            --warning-amber: #f39c12;
+            --danger-ruby: #c0392b;
+            --sidebar-width: 280px;
+            --header-height: 80px;
+            --border-radius-sm: 8px;
+            --border-radius-lg: 16px;
+            --shadow-sm: 0 2px 12px rgba(12, 45, 87, 0.08);
+            --shadow-md: 0 4px 20px rgba(12, 45, 87, 0.12);
+            --shadow-lg: 0 8px 32px rgba(12, 45, 87, 0.16);
+            --transition-smooth: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-bounce: all 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        @supports (font-variation-settings: normal) {
+            * { font-family: 'Inter var', 'Segoe UI', system-ui, -apple-system, sans-serif; }
+        }
+
+        body {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            color: var(--neutral-dark);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Geometric Background Pattern */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(12, 45, 87, 0.03) 0%, transparent 55%),
+                radial-gradient(circle at 85% 30%, rgba(212, 175, 55, 0.02) 0%, transparent 55%),
+                linear-gradient(45deg, transparent 49%, rgba(0, 168, 168, 0.02) 50%, transparent 51%),
+                linear-gradient(135deg, transparent 49%, rgba(212, 175, 55, 0.02) 50%, transparent 51%);
+            background-size: 400px 400px, 300px 300px, 60px 60px, 60px 60px;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Main Layout */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar - Unique Design */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(165deg, var(--primary-dark) 0%, #0a2342 100%);
+            color: white;
+            position: fixed;
+            height: 100vh;
+            padding: 30px 0;
+            z-index: 100;
+            box-shadow: 4px 0 20px rgba(12, 45, 87, 0.2);
+            border-right: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            flex-direction: column;
+            transform: translateX(0);
+            transition: var(--transition-smooth);
+        }
+
+        .sidebar-header {
+            padding: 0 25px 30px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 5px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--accent-teal), var(--accent-gold));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            box-shadow: var(--shadow-md);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .logo-icon::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transform: rotate(45deg);
+            animation: shine 3s infinite linear;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        .logo-text h1 {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            background: linear-gradient(to right, white, #e0e0e0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo-text p {
+            font-size: 12px;
+            opacity: 0.8;
+            font-weight: 300;
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-nav {
+            padding: 30px 0;
+            flex-grow: 1;
+            overflow-y: auto;
+        }
+
+        .nav-section {
+            margin-bottom: 25px;
+            padding: 0 20px;
+        }
+
+        .nav-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: rgba(255, 255, 255, 0.5);
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 14px 18px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            border-radius: var(--border-radius-sm);
+            margin-bottom: 8px;
+            transition: var(--transition-smooth);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 3px;
+            background: linear-gradient(to bottom, var(--accent-teal), var(--accent-gold));
+            transform: scaleY(0);
+            transition: var(--transition-smooth);
+        }
+
+        .nav-item:hover::before,
+        .nav-item.active::before {
+            transform: scaleY(1);
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background: rgba(255, 255, 255, 0.08);
+            color: white;
+            padding-left: 24px;
+        }
+
+        .nav-icon {
+            width: 20px;
+            text-align: center;
+            font-size: 18px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .nav-badge {
+            margin-left: auto;
+            background: var(--accent-coral);
+            color: white;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 10px;
+            min-width: 20px;
+            text-align: center;
+        }
+
+        .sidebar-footer {
+            padding: 25px 20px 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--border-radius-sm);
+        }
+
+        .user-avatar {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, var(--accent-teal), var(--primary-light));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: white;
+            font-size: 18px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .user-avatar::after {
+            content: '';
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            width: 15px;
+            height: 15px;
+            background: var(--accent-gold);
+            border-radius: 50%;
+            border: 2px solid var(--primary-dark);
+        }
+
+        .user-info h4 {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+
+        .user-info p {
+            font-size: 12px;
+            opacity: 0.7;
+        }
+
+        /* Main Content Area */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 25px;
+            transition: var(--transition-smooth);
+        }
+
+        /* Top Bar */
+        .top-bar {
+            background: white;
+            border-radius: var(--border-radius-lg);
+            padding: 20px 30px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid rgba(12, 45, 87, 0.05);
+            position: sticky;
+            top: 10px;
+            z-index: 50;
+        }
+
+        .page-title h2 {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary-dark);
+            letter-spacing: -0.5px;
+            margin-bottom: 5px;
+        }
+
+        .page-title p {
+            color: var(--neutral-medium);
+            font-size: 14px;
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .notification-btn {
+            position: relative;
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: var(--neutral-medium);
+            cursor: pointer;
+            padding: 10px;
+            border-radius: 50%;
+            transition: var(--transition-smooth);
+        }
+
+        .notification-btn:hover {
+            background: var(--neutral-light);
+            color: var(--primary-main);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 8px;
+            height: 8px;
+            background: var(--accent-coral);
+            border-radius: 50%;
+            border: 2px solid white;
+        }
+
+        .logout-btn {
+            background: linear-gradient(135deg, var(--primary-main), var(--primary-dark));
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: var(--border-radius-sm);
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: var(--transition-smooth);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .logout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        /* Dashboard Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: var(--border-radius-lg);
+            padding: 25px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid rgba(12, 45, 87, 0.05);
+            transition: var(--transition-smooth);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(to right, var(--accent-teal), var(--accent-gold));
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+
+        .stat-icon {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, var(--primary-light), var(--primary-main));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+        }
+
+        .stat-trend {
+            font-size: 14px;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 20px;
+            background: rgba(39, 174, 96, 0.1);
+            color: var(--success-emerald);
+        }
+
+        .stat-trend.negative {
+            background: rgba(192, 57, 43, 0.1);
+            color: var(--danger-ruby);
+        }
+
+        .stat-content h3 {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 8px;
+        }
+
+        .stat-content p {
+            color: var(--neutral-medium);
+            font-size: 14px;
+        }
+
+        /* Main Content Sections */
+        .content-section {
+            background: white;
+            border-radius: var(--border-radius-lg);
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid rgba(12, 45, 87, 0.05);
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--neutral-light);
+        }
+
+        .section-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 6px;
+            height: 24px;
+            background: linear-gradient(to bottom, var(--accent-teal), var(--accent-gold));
+            border-radius: 3px;
+        }
+
+        .section-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: var(--border-radius-sm);
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: var(--transition-smooth);
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-main), var(--primary-dark));
+            color: white;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success-emerald), #219653);
+            color: white;
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--primary-main);
+            border: 2px solid var(--primary-light);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary-light);
+            color: white;
+        }
+
+        /* Tables */
+        .table-container {
+            overflow-x: auto;
+            border-radius: var(--border-radius-sm);
+            border: 1px solid var(--neutral-light);
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        .data-table thead {
+            background: linear-gradient(to right, var(--primary-dark), var(--primary-main));
+        }
+
+        .data-table th {
+            padding: 18px 20px;
+            text-align: left;
+            color: white;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .data-table tbody tr {
+            border-bottom: 1px solid var(--neutral-light);
+            transition: var(--transition-smooth);
+        }
+
+        .data-table tbody tr:hover {
+            background: rgba(12, 45, 87, 0.02);
+        }
+
+        .data-table td {
+            padding: 18px 20px;
+            vertical-align: middle;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-pending {
+            background: rgba(243, 156, 18, 0.1);
+            color: var(--warning-amber);
+        }
+
+        .status-approved {
+            background: rgba(39, 174, 96, 0.1);
+            color: var(--success-emerald);
+        }
+
+        .status-rejected {
+            background: rgba(192, 57, 43, 0.1);
+            color: var(--danger-ruby);
+        }
+
+        .status-active {
+            background: rgba(30, 74, 138, 0.1);
+            color: var(--primary-main);
+        }
+
+        .status-overdue {
+            background: rgba(192, 57, 43, 0.1);
+            color: var(--danger-ruby);
+        }
+
+        .table-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            color: white;
+            font-size: 14px;
+        }
+
+        .action-view {
+            background: var(--primary-light);
+        }
+
+        .action-pay {
+            background: var(--success-emerald);
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px) scale(1.1);
+        }
+
+        /* Loan Status Tabs */
+        .loan-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .loan-tab {
+            padding: 12px 28px;
+            background: white;
+            border: 2px solid var(--neutral-light);
+            border-radius: var(--border-radius-sm);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            color: var(--neutral-medium);
+        }
+
+        .loan-tab.active {
+            background: var(--primary-main);
+            color: white;
+            border-color: var(--primary-main);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .action-card {
+            background: white;
+            border-radius: var(--border-radius-lg);
+            padding: 25px;
+            text-align: center;
+            border: 1px solid var(--neutral-light);
+            transition: var(--transition-smooth);
+            cursor: pointer;
+        }
+
+        .action-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--accent-teal);
+        }
+
+        .action-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--accent-teal), var(--primary-light));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            color: white;
+            font-size: 24px;
+        }
+
+        .action-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--primary-dark);
+            margin-bottom: 8px;
+        }
+
+        .action-desc {
+            font-size: 13px;
+            color: var(--neutral-medium);
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            height: 8px;
+            background: var(--neutral-light);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-teal), var(--success-emerald));
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 30px;
+        }
+
+        .empty-icon {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, var(--neutral-light), white);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 30px;
+            font-size: 40px;
+            color: var(--neutral-medium);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 992px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+            }
+            
+            .menu-toggle {
+                display: block;
+                background: var(--primary-main);
+                color: white;
+                border: none;
+                width: 44px;
+                height: 44px;
+                border-radius: 10px;
+                font-size: 20px;
+                cursor: pointer;
+                margin-right: 15px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .top-bar {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 20px;
+            }
+            
+            .top-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+            
+            .section-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+        }
+
+        /* Menu Toggle Button */
+        .menu-toggle {
+            display: none;
+        }
+
+        /* Toast Notifications */
+        .toast {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            padding: 20px 25px;
+            border-radius: var(--border-radius-sm);
+            background: white;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            z-index: 1000;
+            transform: translateX(150%);
+            transition: var(--transition-bounce);
+            border-left: 4px solid var(--success-emerald);
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(39, 174, 96, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--success-emerald);
+            font-size: 18px;
+        }
+
+        .toast.error {
+            border-left-color: var(--danger-ruby);
+        }
+
+        .toast.error .toast-icon {
+            background: rgba(192, 57, 43, 0.1);
+            color: var(--danger-ruby);
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--neutral-light);
+            border-top-color: var(--primary-main);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .notification-badge {
+        position: absolute;
+        top: 5px;
+        right: 5px;
+        width: 18px;
+        height: 18px;
+        background: var(--accent-coral);
+        color: white;
+        border-radius: 50%;
+        border: 2px solid white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+        font-weight: 600;
+        padding: 0;
+    }
+
+    /* Notification Dropdown Styles */
+    .notification-dropdown {
+        position: absolute;
+        top: 100%;
+        right: 0;
+        width: 380px;
+        max-height: 500px;
+        background: white;
+        border-radius: var(--border-radius-lg);
+        box-shadow: var(--shadow-lg);
+        z-index: 1000;
+        overflow: hidden;
+        display: none;
+        margin-top: 10px;
+    }
+
+    .notification-dropdown.active {
+        display: block;
+        animation: slideDown 0.3s ease-out;
+    }
+
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .notification-header {
+        padding: 20px;
+        border-bottom: 1px solid var(--neutral-light);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .notification-header h4 {
+        color: var(--primary-dark);
+        font-size: 16px;
+        font-weight: 600;
+    }
+
+    .notification-header .clear-all {
+        background: none;
+        border: none;
+        color: var(--accent-teal);
+        font-size: 13px;
+        cursor: pointer;
+        font-weight: 500;
+    }
+
+    .notification-header .clear-all:hover {
+        text-decoration: underline;
+    }
+
+    .notification-body {
+        max-height: 400px;
+        overflow-y: auto;
+    }
+
+    .notification-footer {
+        padding: 15px 20px;
+        border-top: 1px solid var(--neutral-light);
+        text-align: center;
+    }
+
+    .notification-footer a {
+        color: var(--primary-main);
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+    .notification-footer a:hover {
+        text-decoration: underline;
+    }
+
+    /* No notifications state */
+    .no-notifications {
+        padding: 50px 20px;
+        text-align: center;
+        color: var(--neutral-medium);
+    }
+
+    .no-notifications i {
+        font-size: 40px;
+        margin-bottom: 15px;
+        color: var(--neutral-light);
+    }
+    </style>
+</head>
+<body>
+    <!-- App Container -->
+    <div class="app-container">
+        <!-- Sidebar -->
+        <nav class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-container">
+                    <div class="logo-icon">
+                        <i class="fas fa-piggy-bank"></i>
+                    </div>
+                    <div class="logo-text">
+                        <h1>Steve SACCO</h1>
+                        <p>Member Portal</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-title">Dashboard</div>
+                    <a href="#" class="nav-item active" data-section="overview">
+                        <i class="fas fa-tachometer-alt nav-icon"></i>
+                        <span>Overview</span>
+                    </a>
+                    <a href="#" class="nav-item" data-section="loans">
+                        <i class="fas fa-file-contract nav-icon"></i>
+                        <span>My Loans</span>
+                        <span class="nav-badge" th:text="${loans != null ? loans.size() : 0}">0</span>
+                    </a>
+                    <a href="#" class="nav-item" data-section="payments">
+                        <i class="fas fa-credit-card nav-icon"></i>
+                        <span>Payments</span>
+                    </a>
+                    <a href="#" class="nav-item" data-section="savings">
+                        <i class="fas fa-wallet nav-icon"></i>
+                        <span>Savings</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-title">Tools</div>
+                    <a href="#" class="nav-item" data-section="calculator">
+                        <i class="fas fa-calculator nav-icon"></i>
+                        <span>Loan Calculator</span>
+                    </a>
+                    <a href="#" class="nav-item" data-section="statements">
+                        <i class="fas fa-file-invoice-dollar nav-icon"></i>
+                        <span>Statements</span>
+                    </a>
+                    <a href="#" class="nav-item" data-section="support">
+                        <i class="fas fa-headset nav-icon"></i>
+                        <span>Support</span>
+                    </a>
+                    <a href="#" class="nav-item" data-section="settings">
+                        <i class="fas fa-cog nav-icon"></i>
+                        <span>Settings</span>
+                    </a>
+                </div>
+            </div>
+            
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="user-avatar">
+                        <span th:text="${#strings.substring(user.fullName, 0, 1)}">M</span>
+                    </div>
+                    <div class="user-info">
+                        <h4 th:text="${user.fullName} ?: 'Member'">Member Name</h4>
+                        <p>Member Since 2023</p>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Top Bar -->
+            <div class="top-bar">
+                <div class="page-title">
+                    <button class="menu-toggle" id="menuToggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h2>Member Dashboard</h2>
+                    <p>Welcome, <span th:text="${user.fullName} ?: 'Member'" style="color: var(--accent-teal); font-weight: 600;">Member</span></p>
+                </div>
+                
+                <div class="top-actions">
+                    <button class="notification-btn" id="notificationBtn">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge" id="notificationBadge"></span>
+                    </button>
+                    
+                    <form th:action="@{/logout}" method="post" class="logout-form">
+                        <button type="submit" class="logout-btn">
+                            <i class="fas fa-sign-out-alt"></i> Sign Out
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Overview Section -->
+            <section class="content-section" id="overviewSection">
+                <!-- Quick Stats -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon">
+                                <i class="fas fa-file-contract"></i>
+                            </div>
+                            <div class="stat-trend">
+                                <i class="fas fa-arrow-up"></i> 8.3%
+                            </div>
+                        </div>
+                        <div class="stat-content">
+                            <h3 th:text="${loans != null ? loans.size() : 0}">0</h3>
+                            <p>Active Loans</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon" style="background: linear-gradient(135deg, var(--accent-gold), #b8941f);">
+                                <i class="fas fa-dollar-sign"></i>
+                            </div>
+                            <div class="stat-trend">
+                                <i class="fas fa-arrow-up"></i> 12.5%
+                            </div>
+                        </div>
+                        <div class="stat-content">
+                            <h3 th:text="${totalBalance != null ? totalBalance : '0.00'}">$0.00</h3>
+                            <p>Total Balance</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon" style="background: linear-gradient(135deg, var(--accent-teal), #008787);">
+                                <i class="fas fa-calendar-check"></i>
+                            </div>
+                            <div class="stat-trend negative">
+                                <i class="fas fa-arrow-down"></i> 3.2%
+                            </div>
+                        </div>
+                        <div class="stat-content">
+                            <h3 th:text="${dueThisMonth != null ? dueThisMonth : 0}">0</h3>
+                            <p>Due This Month</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon" style="background: linear-gradient(135deg, var(--success-emerald), #219653);">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="stat-trend">
+                                <i class="fas fa-arrow-up"></i> 15.7%
+                            </div>
+                        </div>
+                        <div class="stat-content">
+                            <h3 th:text="${paidLoans != null ? paidLoans.size() : 0}">0</h3>
+                            <p>Paid Loans</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="quick-actions">
+                    <div class="action-card" id="applyLoanBtn">
+                        <div class="action-icon">
+                            <i class="fas fa-plus-circle"></i>
+                        </div>
+                        <div class="action-title">Apply for Loan</div>
+                        <div class="action-desc">Start new loan application</div>
+                    </div>
+                    
+                    <div class="action-card" id="makePaymentBtn">
+                        <div class="action-icon">
+                            <i class="fas fa-credit-card"></i>
+                        </div>
+                        <div class="action-title">Make Payment</div>
+                        <div class="action-desc">Pay outstanding balance</div>
+                    </div>
+                    
+                    <div class="action-card" id="downloadStatementBtn">
+                        <div class="action-icon">
+                            <i class="fas fa-download"></i>
+                        </div>
+                        <div class="action-title">Download Statement</div>
+                        <div class="action-desc">Get transaction history</div>
+                    </div>
+                    
+                    <div class="action-card" id="contactSupportBtn">
+                        <div class="action-icon">
+                            <i class="fas fa-headset"></i>
+                        </div>
+                        <div class="action-title">Contact Support</div>
+                        <div class="action-desc">Get help & assistance</div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <i class="fas fa-history"></i>
+                        Recent Activity
+                    </h2>
+                </div>
+                
+                <div style="padding: 20px; background: var(--neutral-light); border-radius: var(--border-radius-sm);">
+                    <p style="text-align: center; color: var(--neutral-medium);">
+                        Recent transactions and activities will appear here.
+                    </p>
+                </div>
+            </section>
+
+            <!-- My Loans Section -->
+            <section class="content-section" id="loansSection" style="display: none;">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <i class="fas fa-file-contract"></i>
+                        My Loans
+                    </h2>
+                    <div class="section-actions">
+                        <button class="btn btn-outline" id="filterLoansBtn">
+                            <i class="fas fa-filter"></i> Filter
+                        </button>
+                        <form th:action="@{/admin/add-loan}" method="post">
+                            <button class="btn btn-primary" id="newLoanBtn">
+                            <i class="fas fa-plus"></i> New Loan
+                            </button>
+                        </form>
+                        
+                    </div>
+                </div>
+
+                <!-- Loan Tabs -->
+                <div class="loan-tabs">
+                    <div class="loan-tab active" data-loan-filter="all">All Loans</div>
+                    <div class="loan-tab" data-loan-filter="active">Active</div>
+                    <div class="loan-tab" data-loan-filter="pending">Pending</div>
+                    <div class="loan-tab" data-loan-filter="completed">Completed</div>
+                    <div class="loan-tab" data-loan-filter="overdue">Overdue</div>
+                </div>
+
+                <!-- Loans Table -->
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Loan ID</th>
+                                <th>Amount</th>
+                                <th>Start Date</th>
+                                <th>Due Date</th>
+                                <th>Progress</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="loan : ${loans}"
+                                th:attr="data-status=${loan.uiStatus},
+                                data-approval=${loan.uiApprovalStatus}">
+                                <td><strong th:text="${'LN' + loan.id}">LN001</strong></td>
+                                <td th:text="${'$' + #numbers.formatDecimal(loan.amount, 1, 'COMMA', 2, 'POINT')}">$1,000.00</td>
+                                <td th:text="${#temporals.format(loan.startDate, 'dd MMM yyyy')}">15 Jan 2024</td>
+                                <td th:text="${#temporals.format(loan.dueDate, 'dd MMM yyyy')}">15 Jul 2024</td>
+                                <td style="width: 150px;">
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 12px;">
+                                        <span th:text="${loan.remainingDays + ' days'}">0 days</span>
+                                        <span th:text="${loan.progressPercentage + '%'}">0%</span>
+
+                                    </div>
+                                    <div class="progress-container">
+                                        <div class="progress-bar"
+                                             th:style="'width:' + ${loan.progressPercentage} + '%'">
+                                        </div>
+                                    </div>
+
+
+                                </td>
+                                <td>
+                                    <span class="status-badge"
+                                          th:switch="${loan.uiStatus}">
+                                        <span th:case="'pending'" class="status-pending">Pending</span>
+                                        <span th:case="'approved'" class="status-approved">Approved</span>
+                                        <span th:case="'active'" class="status-active">Active</span>
+                                        <span th:case="'overdue'" class="status-overdue">Overdue</span>
+                                        <span th:case="'completed'" class="status-approved">Completed</span>
+                                        <span th:case="'rejected'" class="status-rejected">Rejected</span>
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="table-actions">
+                                        <button class="action-btn action-view" title="View Details">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="action-btn action-pay" th:if="${loan.uiStatus == 'active' or loan.uiStatus == 'overdue'}" title="Make Payment">
+                                            <i class="fas fa-credit-card"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            
+                            <!-- Empty State -->
+                            <tr th:if="${loans == null or loans.isEmpty()}">
+                                <td colspan="7">
+                                    <div class="empty-state">
+                                        <div class="empty-icon">
+                                            <i class="fas fa-file-invoice-dollar"></i>
+                                        </div>
+                                        <h3 style="color: var(--neutral-medium); margin-bottom: 15px;">No Loans Found</h3>
+                                        <p style="color: var(--neutral-medium); margin-bottom: 25px;">
+                                            You don't have any active loans. Start by applying for your first loan.
+                                        </p>
+                                        <form th:action="@{/admin/add-loan}" method="post" >
+                                            <button class="btn btn-primary" id="applyFirstLoanBtn">
+                                            <i class="fas fa-plus"></i> Apply for First Loan
+                                            </button>
+                                        </form>
+                                        
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Payments Section -->
+            <section class="content-section" id="paymentsSection" style="display: none;">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <i class="fas fa-credit-card"></i>
+                        Payment History
+                    </h2>
+                    <div class="section-actions">
+                        <button class="btn btn-outline">
+                            <i class="fas fa-calendar"></i> This Month
+                        </button>
+                    </div>
+                </div>
+                
+                <div style="text-align: center; padding: 60px 30px;">
+                    <div class="empty-icon" style="width: 120px; height: 120px; font-size: 50px; margin-bottom: 30px;">
+                        <i class="fas fa-credit-card"></i>
+                    </div>
+                    <h3 style="color: var(--primary-dark); margin-bottom: 15px; font-size: 24px;">Payment History</h3>
+                    <p style="color: var(--neutral-medium); margin-bottom: 25px; max-width: 600px; margin-left: auto; margin-right: auto;">
+                        View your payment history, upcoming payments, and transaction details.
+                        Make payments and track your repayment progress.
+                    </p>
+                    <button class="btn btn-primary">
+                        <i class="fas fa-history"></i> View Full History
+                    </button>
+                </div>
+            </section>
+
+            <!-- Savings Section -->
+            <section class="content-section" id="savingsSection" style="display: none;">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <i class="fas fa-wallet"></i>
+                        Savings Account
+                    </h2>
+                </div>
+
+                <div th:if="${savingsAccount == null}" style="text-align: center; padding: 60px 30px;">
+                    <div class="empty-icon" style="width: 120px; height: 120px; font-size: 50px; margin-bottom: 30px;">
+                        <i class="fas fa-piggy-bank"></i>
+                    </div>
+                    <h3 style="color: var(--primary-dark); margin-bottom: 15px; font-size: 24px;">No Savings Account Yet</h3>
+                    <p style="color: var(--neutral-medium); margin-bottom: 25px; max-width: 600px; margin-left: auto; margin-right: auto;">
+                        You do not have a savings account yet. Contact the admin to open one.
+                    </p>
+                </div>
+
+                <div th:if="${savingsAccount != null}">
+                    <div class="stats-grid" style="margin-bottom: 25px;">
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-icon" style="background: linear-gradient(135deg, #8e44ad, #9b59b6);">
+                                    <i class="fas fa-piggy-bank"></i>
+                                </div>
+                            </div>
+                            <div class="stat-content">
+                                <h3 th:text="'USh ' + #numbers.formatDecimal(savingsAccount.balance, 0, 'COMMA', 2, 'POINT')">0.00</h3>
+                                <p>Available Balance</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-icon" style="background: linear-gradient(135deg, var(--accent-teal), #008787);">
+                                    <i class="fas fa-percentage"></i>
+                                </div>
+                            </div>
+                            <div class="stat-content">
+                                <h3 th:text="${savingsAccount.interestRate + '%'}">3.0%</h3>
+                                <p>Interest Rate</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-icon" style="background: linear-gradient(135deg, var(--accent-gold), #b8941f);">
+                                    <i class="fas fa-calendar-alt"></i>
+                                </div>
+                            </div>
+                            <div class="stat-content">
+                                <h3 th:text="${#temporals.format(savingsAccount.openedDate, 'dd MMM yyyy')}">01 Jan 2024</h3>
+                                <p>Account Opened</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="section-header" style="border-bottom: none; margin-bottom: 15px;">
+                        <h3 style="font-size: 18px; font-weight: 600; color: var(--primary-dark);">
+                            <i class="fas fa-clock"></i> Recent Transactions
+                        </h3>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Type</th>
+                                    <th>Description</th>
+                                    <th>Amount</th>
+                                    <th>Balance</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="tx : ${savingsTransactions}">
+                                    <td th:text="${#temporals.format(tx.transactionDate, 'dd/MM/yyyy')}">01/01/2024</td>
+                                    <td>
+                                        <span th:switch="${tx.type.name()}"
+                                              style="font-weight: 600;"
+                                              th:styleappend="${tx.type.name() == 'DEPOSIT'} ? 'color: var(--success-emerald);' : 'color: var(--danger-ruby);'">
+                                            <span th:case="'DEPOSIT'">+ DEPOSIT</span>
+                                            <span th:case="'WITHDRAWAL'">- WITHDRAWAL</span>
+                                            <span th:case="'INTEREST'">* INTEREST</span>
+                                        </span>
+                                    </td>
+                                    <td th:text="${tx.description}">Deposit</td>
+                                    <td th:text="'USh ' + #numbers.formatDecimal(tx.amount, 0, 'COMMA', 2, 'POINT')">1,000.00</td>
+                                    <td th:text="'USh ' + #numbers.formatDecimal(tx.balanceAfter, 0, 'COMMA', 2, 'POINT')">1,000.00</td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(savingsTransactions)}">
+                                    <td colspan="5" style="text-align: center; padding: 40px; color: var(--neutral-medium);">
+                                        No transactions yet.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Loan Calculator Section -->
+            <section class="content-section" id="calculatorSection" style="display: none;">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <i class="fas fa-calculator"></i>
+                        Loan Calculator
+                    </h2>
+                </div>
+                
+                <div style="max-width: 500px; margin: 0 auto;">
+                    <div class="form-group">
+                        <label class="form-label">Loan Amount ($)</label>
+                        <input type="number" id="calcAmount" class="form-control" placeholder="Enter amount" min="100" step="100">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Interest Rate (%)</label>
+                        <input type="number" id="calcInterest" class="form-control" placeholder="e.g., 5.5" step="0.1" min="1" max="20">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Loan Term (Months)</label>
+                        <input type="number" id="calcTerm" class="form-control" placeholder="e.g., 12" min="1" max="60">
+                    </div>
+                    
+                    <button class="btn btn-primary" id="calculateBtn" style="width: 100%;">
+                        <i class="fas fa-calculator"></i> Calculate
+                    </button>
+                    
+                    <div id="calcResult" style="margin-top: 30px; padding: 20px; background: var(--neutral-light); border-radius: var(--border-radius-sm); display: none;">
+                        <h4 style="margin-bottom: 15px; color: var(--primary-dark);">Calculation Results</h4>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <div>
+                                <p style="font-size: 12px; color: var(--neutral-medium);">Monthly Payment</p>
+                                <h3 id="monthlyPayment" style="color: var(--primary-dark);">$0.00</h3>
+                            </div>
+                            <div>
+                                <p style="font-size: 12px; color: var(--neutral-medium);">Total Interest</p>
+                                <h3 id="totalInterest" style="color: var(--primary-dark);">$0.00</h3>
+                            </div>
+                            <div>
+                                <p style="font-size: 12px; color: var(--neutral-medium);">Total Payment</p>
+                                <h3 id="totalPayment" style="color: var(--primary-dark);">$0.00</h3>
+                            </div>
+                            <div>
+                                <p style="font-size: 12px; color: var(--neutral-medium);">Loan Cost</p>
+                                <h3 id="loanCost" style="color: var(--primary-dark);">0%</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Other Sections Placeholder -->
+            <section class="content-section" id="otherSection" style="display: none;">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <i class="fas fa-cog"></i>
+                        Feature Coming Soon
+                    </h2>
+                </div>
+                
+                <div style="text-align: center; padding: 60px 30px;">
+                    <div class="empty-icon" style="width: 120px; height: 120px; font-size: 50px; margin-bottom: 30px;">
+                        <i class="fas fa-rocket"></i>
+                    </div>
+                    <h3 style="color: var(--primary-dark); margin-bottom: 15px; font-size: 24px;">Feature in Development</h3>
+                    <p style="color: var(--neutral-medium); margin-bottom: 25px; max-width: 600px; margin-left: auto; margin-right: auto;">
+                        This feature is currently under development and will be available soon.
+                        We're working hard to bring you the best experience.
+                    </p>
+                    <button class="btn btn-primary">
+                        <i class="fas fa-bell"></i> Notify Me
+                    </button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <div class="toast-icon">
+            <i class="fas fa-check"></i>
+        </div>
+        <div class="toast-content">
+            <h4 style="margin-bottom: 5px; font-weight: 600;">Success!</h4>
+            <p style="color: var(--neutral-medium); font-size: 14px;">Operation completed successfully.</p>
+        </div>
+    </div>
+    <!-- Notification Dropdown -->
+    <div class="notification-dropdown" id="notificationDropdown">
+        <div class="notification-header">
+            <h4>Notifications</h4>
+            <button class="clear-all" id="clearNotificationsBtn">Clear All</button>
+        </div>
+        <div class="notification-body" id="notificationBody">
+            <!-- Notifications will be added here dynamically -->
+            <div class="no-notifications" id="noNotifications">
+                <i class="far fa-bell"></i>
+                <p>No notifications yet</p>
+            </div>
+        </div>
+        <div class="notification-footer">
+            <a href="#" id="viewAllNotifications">View all notifications</a>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client/dist/sockjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/stompjs/lib/stomp.min.js"></script>
+    <script>
+        const userId = /*[[${user.id}]]*/ '1';
+        let notificationCount = 0;
+        const notificationBadge = document.getElementById('notificationBadge');
+        const notificationsDiv = document.getElementById('notifications');
+
+        const socket = new SockJS('/ws');
+        const stompClient = Stomp.over(socket);
+
+        stompClient.connect({}, function(frame) {
+            console.log('Connected to WebSocket');
+
+            // Subscribe to notifications
+            stompClient.subscribe('/topic/notifications/' + userId, function(msg) {
+                const message = msg.body;
+                notificationCount++;
+
+                // Update badge count
+                updateNotificationBadge();
+
+                // Create notification element
+                const el = document.createElement('div');
+                el.className = 'notification-item';
+                el.style.cssText = `
+                    padding: 12px 16px;
+                    margin-bottom: 10px;
+                    background: white;
+                    border-radius: var(--border-radius-sm);
+                    border-left: 4px solid var(--accent-teal);
+                    box-shadow: var(--shadow-sm);
+                    animation: fadeInUp 0.3s ease-out;
+                    display: flex;
+                    align-items: center;
+                    gap: 12px;
+                `;
+
+                const icon = document.createElement('i');
+                icon.className = 'fas fa-bell';
+                icon.style.cssText = 'color: var(--accent-teal); font-size: 16px;';
+
+                const text = document.createElement('span');
+                text.textContent = message;
+                text.style.cssText = 'flex-grow: 1; font-size: 14px;';
+
+                const time = document.createElement('span');
+                time.textContent = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                time.style.cssText = 'font-size: 12px; color: var(--neutral-medium);';
+
+                el.appendChild(icon);
+                el.appendChild(text);
+                el.appendChild(time);
+
+                // Add to notifications container
+                notificationsDiv.prepend(el);
+
+                // Show toast for new notification
+                showToast('New notification received', 'info');
+
+                // Play notification sound (optional)
+                playNotificationSound();
+            });
+        });
+
+        function updateNotificationBadge() {
+            if (notificationBadge) {
+                if (notificationCount > 0) {
+                    notificationBadge.textContent = notificationCount > 9 ? '9+' : notificationCount.toString();
+                    notificationBadge.style.display = 'flex';
+                    notificationBadge.style.alignItems = 'center';
+                    notificationBadge.style.justifyContent = 'center';
+                    notificationBadge.style.fontSize = '10px';
+                    notificationBadge.style.fontWeight = '600';
+                    notificationBadge.style.width = '18px';
+                    notificationBadge.style.height = '18px';
+                    notificationBadge.style.padding = '0';
+                } else {
+                    notificationBadge.textContent = '0';
+                }
+            }
+        }
+
+        function playNotificationSound() {
+            // Create a notification sound (optional)
+            const audio = new Audio('data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEAQB8AAEAfAAABAAgAZGF0YQ...');
+            audio.volume = 0.3;
+            audio.play().catch(e => console.log('Audio play failed:', e));
+        }
+
+        // Initialize badge on page load
+        updateNotificationBadge();
+        
+        // Notification dropdown functionality
+    const notificationBtn = document.getElementById('notificationBtn');
+    const notificationDropdown = document.getElementById('notificationDropdown');
+    const clearNotificationsBtn = document.getElementById('clearNotificationsBtn');
+    const viewAllNotifications = document.getElementById('viewAllNotifications');
+    const notificationBody = document.getElementById('notificationBody');
+    const noNotifications = document.getElementById('noNotifications');
+
+    // Toggle notification dropdown
+    if (notificationBtn) {
+        notificationBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            notificationDropdown.classList.toggle('active');
+
+            // Mark all as read when dropdown is opened
+            if (notificationDropdown.classList.contains('active')) {
+                notificationCount = 0;
+                updateNotificationBadge();
+            }
+        });
+    }
+
+    // Clear all notifications
+    if (clearNotificationsBtn) {
+        clearNotificationsBtn.addEventListener('click', function() {
+            notificationBody.innerHTML = '';
+            const noNotificationsDiv = document.createElement('div');
+            noNotificationsDiv.className = 'no-notifications';
+            noNotificationsDiv.innerHTML = `
+                <i class="far fa-bell"></i>
+                <p>No notifications yet</p>
+            `;
+            notificationBody.appendChild(noNotificationsDiv);
+
+            notificationCount = 0;
+            updateNotificationBadge();
+            showToast('All notifications cleared', 'success');
+        });
+    }
+
+    // View all notifications
+    if (viewAllNotifications) {
+        viewAllNotifications.addEventListener('click', function(e) {
+            e.preventDefault();
+            showToast('Viewing all notifications', 'info');
+            // You can implement navigation to full notifications page here
+        });
+    }
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', function(e) {
+        if (!notificationDropdown.contains(e.target) && !notificationBtn.contains(e.target)) {
+            notificationDropdown.classList.remove('active');
+        }
+    });
+
+    // Prevent dropdown from closing when clicking inside
+    notificationDropdown.addEventListener('click', function(e) {
+        e.stopPropagation();
+    });
+
+    // Update the notification display function
+    function updateNotificationDisplay() {
+        const notificationItems = document.querySelectorAll('.notification-item');
+
+        if (notificationItems.length === 0) {
+            noNotifications.style.display = 'block';
+        } else {
+            noNotifications.style.display = 'none';
+        }
+    }
+    stompClient.subscribe('/topic/notifications/' + userId, function(msg) {
+    const message = msg.body;
+    notificationCount++;
+    
+    updateNotificationBadge();
+    
+    // Hide "no notifications" message
+    noNotifications.style.display = 'none';
+    
+    // Create notification element
+    const notificationEl = document.createElement('div');
+    notificationEl.className = 'notification-item';
+    notificationEl.innerHTML = `
+        <div style="width: 8px; height: 8px; background: var(--accent-teal); border-radius: 50%; flex-shrink: 0;"></div>
+        <div style="flex-grow: 1;">
+            <div style="font-size: 14px; margin-bottom: 4px;">${message}</div>
+            <div style="font-size: 11px; color: var(--neutral-medium);">Just now</div>
+        </div>
+        <button class="mark-read" style="background: none; border: none; color: var(--neutral-medium); cursor: pointer; font-size: 12px;">
+            <i class="fas fa-times"></i>
+        </button>
+    `;
+    
+    // Add mark as read functionality
+    const markReadBtn = notificationEl.querySelector('.mark-read');
+    markReadBtn.addEventListener('click', function() {
+        notificationEl.remove();
+        notificationCount = Math.max(0, notificationCount - 1);
+        updateNotificationBadge();
+        updateNotificationDisplay();
+    });
+    
+    // Add to notifications container
+    notificationBody.prepend(notificationEl);
+    updateNotificationDisplay();
+    
+    showToast('New notification received', 'info');
+});
+    </script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM Elements
+            const sidebar = document.getElementById('sidebar');
+            const menuToggle = document.getElementById('menuToggle');
+            const navItems = document.querySelectorAll('.nav-item');
+            const sections = {
+                overview: document.getElementById('overviewSection'),
+                loans: document.getElementById('loansSection'),
+                payments: document.getElementById('paymentsSection'),
+                savings: document.getElementById('savingsSection'),
+                calculator: document.getElementById('calculatorSection'),
+                statements: document.getElementById('otherSection'),
+                support: document.getElementById('otherSection'),
+                settings: document.getElementById('otherSection')
+            };
+            
+            const toast = document.getElementById('toast');
+            
+            // Initialize
+            initDashboard();
+            
+            function initDashboard() {
+                // Menu Toggle for Mobile
+                if (menuToggle) {
+                    menuToggle.addEventListener('click', function() {
+                        sidebar.classList.toggle('active');
+                        this.classList.toggle('active');
+                    });
+                }
+                
+                // Navigation
+                navItems.forEach(item => {
+                    item.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        
+                        // Update active nav item
+                        navItems.forEach(i => i.classList.remove('active'));
+                        this.classList.add('active');
+                        
+                        // Show corresponding section
+                        const sectionId = this.getAttribute('data-section');
+                        showSection(sectionId);
+                        
+                        // Close sidebar on mobile
+                        if (window.innerWidth < 992) {
+                            sidebar.classList.remove('active');
+                        }
+                    });
+                });
+                
+                // Quick Action Cards
+                document.getElementById('applyLoanBtn')?.addEventListener('click', function() {
+                    showToast('Loan application started', 'success');
+                    showSection('loans');
+                    navItems.forEach(i => i.classList.remove('active'));
+                    document.querySelector('[data-section="loans"]').classList.add('active');
+                });
+                
+                document.getElementById('makePaymentBtn')?.addEventListener('click', function() {
+                    showToast('Payment screen opened', 'success');
+                    showSection('payments');
+                    navItems.forEach(i => i.classList.remove('active'));
+                    document.querySelector('[data-section="payments"]').classList.add('active');
+                });
+                
+                document.getElementById('applyFirstLoanBtn')?.addEventListener('click', function() {
+                    showToast('New loan application started', 'success');
+                });
+                
+                // Loan Tabs
+                document.querySelectorAll('.loan-tab').forEach(tab => {
+                    tab.addEventListener('click', function() {
+                        document.querySelectorAll('.loan-tab').forEach(t => t.classList.remove('active'));
+                        this.classList.add('active');
+                        
+                        const filter = this.getAttribute('data-loan-filter');
+                        filterLoans(filter);
+                    });
+                });
+                
+                // Loan Calculator
+                document.getElementById('calculateBtn')?.addEventListener('click', function() {
+                    calculateLoan();
+                });
+                
+                // Real-time form validation for calculator
+                const calcInputs = ['calcAmount', 'calcInterest', 'calcTerm'];
+                calcInputs.forEach(id => {
+                    const input = document.getElementById(id);
+                    if (input) {
+                        input.addEventListener('input', function() {
+                            validateCalculator();
+                        });
+                    }
+                });
+                
+                // New Loan Button
+                document.getElementById('newLoanBtn')?.addEventListener('click', function() {
+                    showToast('New loan application started', 'success');
+                });
+                
+                // Filter Loans Button
+                document.getElementById('filterLoansBtn')?.addEventListener('click', function() {
+                    showToast('Filter options opened', 'info');
+                });
+                
+                // Action buttons in table
+                document.querySelectorAll('.action-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        if (this.classList.contains('action-view')) {
+                            showToast('Loan details opened', 'info');
+                        } else if (this.classList.contains('action-pay')) {
+                            showToast('Payment screen opened', 'info');
+                        }
+                    });
+                });
+                
+                // Logout confirmation
+                document.querySelectorAll('.logout-form').forEach(form => {
+                    form.addEventListener('submit', function(e) {
+                        if (!confirm('Are you sure you want to log out?')) {
+                            e.preventDefault();
+                        }
+                    });
+                });
+                
+                // Initialize with animations
+                setTimeout(() => {
+                    document.body.style.opacity = '1';
+                    animateStats();
+                }, 100);
+            }
+            
+            function showSection(sectionId) {
+                // Hide all sections
+                Object.values(sections).forEach(section => {
+                    if (section) section.style.display = 'none';
+                });
+                
+                // Show selected section
+                if (sections[sectionId]) {
+                    sections[sectionId].style.display = 'block';
+                    
+                    // Special handling for overview
+                    if (sectionId === 'overview') {
+                        animateStats();
+                    }
+                }
+            }
+            
+            function filterLoans(filter) {
+                const rows = document.querySelectorAll('.data-table tbody tr[data-status]');
+                rows.forEach(row => {
+                    const status = row.getAttribute('data-status').toLowerCase();
+                    
+                    if (filter === 'all' || status.includes(filter)) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+                
+                // Show empty state if no rows visible
+                const visibleRows = Array.from(rows).filter(row => row.style.display !== 'none');
+                const emptyState = document.querySelector('#loansSection .empty-state');
+                
+                if (visibleRows.length === 0 && emptyState) {
+                    emptyState.style.display = 'table-row';
+                } else if (emptyState) {
+                    emptyState.style.display = 'none';
+                }
+            }
+            
+            function animateStats() {
+                const statNumbers = document.querySelectorAll('.stat-content h3');
+                statNumbers.forEach(number => {
+                    const originalText = number.textContent;
+                    const isCurrency = originalText.includes('$');
+                    let target;
+                    
+                    if (isCurrency) {
+                        target = parseFloat(originalText.replace('$', '').replace(',', ''));
+                    } else {
+                        target = parseInt(originalText);
+                    }
+                    
+                    if (!isNaN(target) && target > 0) {
+                        number.textContent = isCurrency ? '$0' : '0';
+                        
+                        let counter = 0;
+                        const increment = target / 50;
+                        const timer = setInterval(() => {
+                            counter += increment;
+                            if (counter >= target) {
+                                number.textContent = isCurrency ? '$' + target.toLocaleString() : target.toLocaleString();
+                                clearInterval(timer);
+                            } else {
+                                number.textContent = isCurrency ? 
+                                    '$' + Math.floor(counter).toLocaleString() : 
+                                    Math.floor(counter).toLocaleString();
+                            }
+                        }, 30);
+                    }
+                });
+            }
+            
+            function calculateLoan() {
+                const amount = parseFloat(document.getElementById('calcAmount').value) || 0;
+                const interest = parseFloat(document.getElementById('calcInterest').value) || 0;
+                const term = parseInt(document.getElementById('calcTerm').value) || 0;
+                
+                if (!amount || !interest || !term) {
+                    showToast('Please fill all fields', 'error');
+                    return;
+                }
+                
+                // Simple loan calculation
+                const monthlyInterest = interest / 100 / 12;
+                const monthlyPayment = amount * monthlyInterest * Math.pow(1 + monthlyInterest, term) / 
+                                      (Math.pow(1 + monthlyInterest, term) - 1);
+                const totalPayment = monthlyPayment * term;
+                const totalInterest = totalPayment - amount;
+                const loanCost = (totalInterest / amount * 100).toFixed(1);
+                
+                // Display results
+                document.getElementById('monthlyPayment').textContent = '$' + monthlyPayment.toFixed(2);
+                document.getElementById('totalInterest').textContent = '$' + totalInterest.toFixed(2);
+                document.getElementById('totalPayment').textContent = '$' + totalPayment.toFixed(2);
+                document.getElementById('loanCost').textContent = loanCost + '%';
+                
+                document.getElementById('calcResult').style.display = 'block';
+                showToast('Loan calculation completed', 'success');
+            }
+            
+            function validateCalculator() {
+                const amount = document.getElementById('calcAmount');
+                const interest = document.getElementById('calcInterest');
+                const term = document.getElementById('calcTerm');
+                
+                // Reset errors
+                [amount, interest, term].forEach(input => {
+                    input.classList.remove('has-error');
+                });
+                
+                // Validate amount
+                if (amount.value && (parseFloat(amount.value) < 100)) {
+                    amount.classList.add('has-error');
+                }
+                
+                // Validate interest
+                if (interest.value && (parseFloat(interest.value) < 1 || parseFloat(interest.value) > 20)) {
+                    interest.classList.add('has-error');
+                }
+                
+                // Validate term
+                if (term.value && (parseInt(term.value) < 1 || parseInt(term.value) > 60)) {
+                    term.classList.add('has-error');
+                }
+            }
+            
+            function showToast(message, type = 'success') {
+                const toastIcon = toast.querySelector('.toast-icon i');
+                const toastTitle = toast.querySelector('.toast-content h4');
+                const toastMessage = toast.querySelector('.toast-content p');
+                
+                // Update content
+                toastTitle.textContent = type === 'success' ? 'Success!' : 
+                                       type === 'error' ? 'Error!' : 'Info';
+                toastMessage.textContent = message;
+                
+                // Update styling
+                toast.className = 'toast';
+                toast.classList.add(type === 'error' ? 'error' : 'success');
+                
+                if (type === 'error') {
+                    toastIcon.className = 'fas fa-exclamation-circle';
+                    toast.querySelector('.toast-icon').style.background = 'rgba(192, 57, 43, 0.1)';
+                    toast.querySelector('.toast-icon').style.color = 'var(--danger-ruby)';
+                } else {
+                    toastIcon.className = 'fas fa-check';
+                    toast.querySelector('.toast-icon').style.background = 'rgba(39, 174, 96, 0.1)';
+                    toast.querySelector('.toast-icon').style.color = 'var(--success-emerald)';
+                }
+                
+                // Show toast
+                toast.classList.add('show');
+                
+                // Auto hide after 5 seconds
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 5000);
+            }
+            
+            // Keyboard shortcuts
+            document.addEventListener('keydown', function(e) {
+                // Alt + D for Dashboard
+                if (e.altKey && e.key === 'd') {
+                    e.preventDefault();
+                    showSection('overview');
+                    navItems.forEach(i => i.classList.remove('active'));
+                    document.querySelector('[data-section="overview"]').classList.add('active');
+                }
+                
+                // Alt + L for Loans
+                if (e.altKey && e.key === 'l') {
+                    e.preventDefault();
+                    showSection('loans');
+                    navItems.forEach(i => i.classList.remove('active'));
+                    document.querySelector('[data-section="loans"]').classList.add('active');
+                }
+                
+                // Alt + P for Payments
+                if (e.altKey && e.key === 'p') {
+                    e.preventDefault();
+                    showSection('payments');
+                    navItems.forEach(i => i.classList.remove('active'));
+                    document.querySelector('[data-section="payments"]').classList.add('active');
+                }
+                
+                // Escape to close sidebar on mobile
+                if (e.key === 'Escape') {
+                    if (window.innerWidth < 992 && sidebar.classList.contains('active')) {
+                        sidebar.classList.remove('active');
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

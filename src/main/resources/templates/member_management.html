@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Member Management | Steve SACCO</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Reuse your dashboard design system */
+        :root {
+            --primary-dark: #0c2d57;
+            --primary-main: #1e4a8a;
+            --primary-light: #2d6bc4;
+            --accent-teal: #00a8a8;
+            --accent-gold: #d4af37;
+            --accent-coral: #ff6b6b;
+            --neutral-dark: #2c3e50;
+            --neutral-medium: #7f8c8d;
+            --neutral-light: #ecf0f1;
+            --success-emerald: #27ae60;
+            --warning-amber: #f39c12;
+            --danger-ruby: #c0392b;
+            --sidebar-width: 280px;
+            --border-radius-sm: 8px;
+            --border-radius-lg: 16px;
+            --shadow-sm: 0 2px 12px rgba(12, 45, 87, 0.08);
+            --shadow-md: 0 4px 20px rgba(12, 45, 87, 0.12);
+            --shadow-lg: 0 8px 32px rgba(12, 45, 87, 0.16);
+            --transition-smooth: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            color: var(--neutral-dark);
+            min-height: 100vh;
+        }
+
+        /* Member Management Container */
+        .member-management {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+
+        /* Header */
+        .member-header {
+            background: white;
+            border-radius: var(--border-radius-lg);
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left h1 {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 10px;
+        }
+
+        .header-left p {
+            color: var(--neutral-medium);
+            font-size: 16px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        /* Stats Cards */
+        .member-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: var(--border-radius-lg);
+            padding: 25px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: var(--transition-smooth);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .stat-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: white;
+        }
+
+        .icon-total { background: linear-gradient(135deg, var(--primary-main), var(--primary-dark)); }
+        .icon-active { background: linear-gradient(135deg, var(--success-emerald), #219653); }
+        .icon-loan { background: linear-gradient(135deg, var(--accent-gold), #b8941f); }
+        .icon-pending { background: linear-gradient(135deg, var(--accent-teal), #008787); }
+
+        .stat-info h3 {
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--primary-dark);
+            line-height: 1;
+        }
+
+        .stat-info p {
+            color: var(--neutral-medium);
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        /* Main Content */
+        .member-content {
+            background: white;
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+        }
+
+        /* Content Header */
+        .content-header {
+            padding: 30px;
+            border-bottom: 2px solid var(--neutral-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .content-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .content-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 24px;
+            border-radius: var(--border-radius-sm);
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: var(--transition-smooth);
+            font-size: 15px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-main), var(--primary-dark));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success-emerald), #219653);
+            color: white;
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--primary-main);
+            border: 2px solid var(--primary-light);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary-light);
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+
+        /* Search and Filter */
+        .search-filter {
+            padding: 25px 30px;
+            background: #f8fafc;
+            border-bottom: 1px solid var(--neutral-light);
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 300px;
+            position: relative;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--neutral-medium);
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 14px 20px 14px 45px;
+            border: 2px solid var(--neutral-light);
+            border-radius: var(--border-radius-sm);
+            font-size: 15px;
+            transition: var(--transition-smooth);
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 3px rgba(30, 74, 138, 0.1);
+        }
+
+        .filter-options {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .filter-select {
+            padding: 12px 20px;
+            border: 2px solid var(--neutral-light);
+            border-radius: var(--border-radius-sm);
+            background: white;
+            color: var(--neutral-dark);
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        /* Members Table */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        .members-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        .members-table thead {
+            background: linear-gradient(to right, var(--primary-dark), var(--primary-main));
+        }
+
+        .members-table th {
+            padding: 18px 20px;
+            text-align: left;
+            color: white;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .members-table tbody tr {
+            border-bottom: 1px solid var(--neutral-light);
+            transition: var(--transition-smooth);
+        }
+
+        .members-table tbody tr:hover {
+            background: rgba(12, 45, 87, 0.02);
+        }
+
+        .members-table td {
+            padding: 18px 20px;
+            vertical-align: middle;
+        }
+
+        /* Status Badges */
+        .status-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-active {
+            background: rgba(39, 174, 96, 0.1);
+            color: var(--success-emerald);
+        }
+
+        .status-inactive {
+            background: rgba(192, 57, 43, 0.1);
+            color: var(--danger-ruby);
+        }
+
+        .status-pending {
+            background: rgba(243, 156, 18, 0.1);
+            color: var(--warning-amber);
+        }
+
+        .status-member {
+            background: rgba(30, 74, 138, 0.1);
+            color: var(--primary-main);
+        }
+
+        .status-admin {
+            background: rgba(212, 175, 55, 0.1);
+            color: var(--accent-gold);
+        }
+
+        /* Member Avatar */
+        .member-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--accent-teal), var(--primary-light));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: white;
+            font-size: 18px;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            color: white;
+            font-size: 14px;
+        }
+
+        .action-view {
+            background: var(--primary-light);
+        }
+
+        .action-edit {
+            background: var(--accent-teal);
+        }
+
+        .action-delete {
+            background: var(--accent-coral);
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px) scale(1.1);
+        }
+
+        /* Pagination */
+        .pagination {
+            padding: 25px 30px;
+            border-top: 1px solid var(--neutral-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .pagination-info {
+            color: var(--neutral-medium);
+            font-size: 14px;
+        }
+
+        .pagination-controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .page-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            border: 2px solid var(--neutral-light);
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            color: var(--neutral-dark);
+        }
+
+        .page-btn:hover {
+            border-color: var(--primary-light);
+            color: var(--primary-main);
+        }
+
+        .page-btn.active {
+            background: var(--primary-main);
+            border-color: var(--primary-main);
+            color: white;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: var(--border-radius-lg);
+            width: 90%;
+            max-width: 500px;
+            box-shadow: var(--shadow-lg);
+            animation: modalSlideIn 0.3s ease-out;
+        }
+
+        @keyframes modalSlideIn {
+            from { transform: translateY(-30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            padding: 25px 30px;
+            border-bottom: 1px solid var(--neutral-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--primary-dark);
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: var(--neutral-medium);
+            cursor: pointer;
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 10px;
+            color: var(--neutral-dark);
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 14px 20px;
+            border: 2px solid var(--neutral-light);
+            border-radius: var(--border-radius-sm);
+            font-size: 15px;
+            transition: var(--transition-smooth);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 3px rgba(30, 74, 138, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 30px;
+        }
+
+        .empty-icon {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, var(--neutral-light), white);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 30px;
+            font-size: 40px;
+            color: var(--neutral-medium);
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            padding: 20px 25px;
+            border-radius: var(--border-radius-sm);
+            background: white;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            z-index: 1000;
+            transform: translateX(150%);
+            transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            border-left: 4px solid var(--success-emerald);
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(39, 174, 96, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--success-emerald);
+            font-size: 18px;
+        }
+
+        .toast.error {
+            border-left-color: var(--danger-ruby);
+        }
+
+        .toast.error .toast-icon {
+            background: rgba(192, 57, 43, 0.1);
+            color: var(--danger-ruby);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .member-management {
+                padding: 20px;
+            }
+            
+            .member-header {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+            
+            .header-actions {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .content-header {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .content-actions {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .search-filter {
+                flex-direction: column;
+            }
+            
+            .search-box {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Main Container -->
+    <div class="member-management">
+        <!-- Header -->
+        <div class="member-header">
+            <div class="header-left">
+                <h1>Member Management</h1>
+                <p>Manage and oversee all SACCO members efficiently</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-outline" onclick="exportMembers()">
+                    <i class="fas fa-download"></i> Export
+                </button>
+                <button class="btn btn-primary" onclick="showAddMemberModal()">
+                    <i class="fas fa-user-plus"></i> Add New Member
+                </button>
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="member-stats">
+            <div class="stat-card">
+                <div class="stat-icon icon-total">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 th:text="${totalMembers != null ? totalMembers : 0}">0</h3>
+                    <p>Total Members</p>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon icon-active">
+                    <i class="fas fa-user-check"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 th:text="${activeMembers != null ? activeMembers : 0}">0</h3>
+                    <p>Active Members</p>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon icon-loan">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 th:text="${membersWithLoans != null ? membersWithLoans : 0}">0</h3>
+                    <p>Members with Loans</p>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon icon-pending">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 th:text="${pendingMembers != null ? pendingMembers : 0}">0</h3>
+                    <p>Pending Approvals</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="member-content">
+            <!-- Content Header -->
+            <div class="content-header">
+                <div class="content-title">
+                    <i class="fas fa-list"></i>
+                    All Members
+                </div>
+                <div class="content-actions">
+                    <button class="btn btn-outline" onclick="refreshMembers()">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                    <button class="btn btn-primary" onclick="showBulkActions()">
+                        <i class="fas fa-cog"></i> Bulk Actions
+                    </button>
+                </div>
+            </div>
+
+            <!-- Search and Filter -->
+            <div class="search-filter">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="Search members by name, email, or ID..." 
+                           onkeyup="searchMembers()">
+                </div>
+                <div class="filter-options">
+                    <select class="filter-select" id="statusFilter" onchange="filterMembers()">
+                        <option value="all">All Status</option>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                        <option value="pending">Pending</option>
+                    </select>
+                    <select class="filter-select" id="roleFilter" onchange="filterMembers()">
+                        <option value="all">All Roles</option>
+                        <option value="member">Member</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Members Table -->
+            <div class="table-container">
+                <table class="members-table" id="membersTable">
+                    <thead>
+                        <tr>
+                            <th>
+                                <input type="checkbox" id="selectAll" onclick="toggleSelectAll()">
+                            </th>
+                            <th>Member</th>
+                            <th>Contact</th>
+                            <th>ID Number</th>
+                            <th>Membership Date</th>
+                            <th>Status</th>
+                            <th>Role</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="member : ${members}">
+                            <td>
+                                <input type="checkbox" class="member-checkbox" value="${member.id}">
+                            </td>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 12px;">
+                                    <div class="member-avatar">
+                                        <span th:text="${member.fullName?.substring(0,1)} ?: 'M'">M</span>
+                                    </div>
+                                    <div>
+                                        <div style="font-weight: 600;" th:text="${member.fullName}">John Doe</div>
+                                        <div style="font-size: 12px; color: var(--neutral-medium);" 
+                                             th:text="${'MEM' + member.id}">MEM001</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div th:text="${member.email}">john@example.com</div>
+                                <div style="font-size: 12px; color: var(--neutral-medium);" 
+                                     th:text="${member.phone ?: 'No phone'}">+254 712 345 678</div>
+                            </td>
+                            <td th:text="${member.idNumber ?: 'Not set'}">12345678</td>
+                            <td th:text="${#dates.format(member.createdAt, 'dd/MM/yyyy')}">15/01/2024</td>
+                            <td>
+                                <span class="status-badge" 
+                                      th:classappend="${member.enabled} ? 'status-active' : 'status-inactive'"
+                                      th:text="${member.enabled} ? 'Active' : 'Inactive'">Active</span>
+                            </td>
+                            <td>
+                                <span class="status-badge" 
+                                      th:classappend="${member.roles?.any(role -> role.name == 'ADMIN')} ? 'status-admin' : 'status-member'"
+                                      th:text="${member.roles?.any(role -> role.name == 'ADMIN')} ? 'Admin' : 'Member'">Member</span>
+                            </td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="action-btn action-view" onclick="viewMember(${member.id})" title="View Details">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="action-btn action-edit" onclick="editMember(${member.id})" title="Edit">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="action-btn action-delete" onclick="deleteMember(${member.id})" title="Delete">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Empty State -->
+            <div th:if="${members == null or members.isEmpty()}" class="empty-state">
+                <div class="empty-icon">
+                    <i class="fas fa-users-slash"></i>
+                </div>
+                <h3 style="color: var(--neutral-medium); margin-bottom: 15px;">No Members Found</h3>
+                <p style="color: var(--neutral-medium); margin-bottom: 25px;">
+                    There are no members registered in the system yet.
+                </p>
+                <button class="btn btn-primary" onclick="showAddMemberModal()">
+                    <i class="fas fa-user-plus"></i> Add First Member
+                </button>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination">
+                <div class="pagination-info">
+                    Showing <span id="currentCount">10</span> of <span th:text="${totalMembers}">0</span> members
+                </div>
+                <div class="pagination-controls">
+                    <button class="page-btn" onclick="changePage(-1)">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <button class="page-btn active">1</button>
+                    <button class="page-btn">2</button>
+                    <button class="page-btn">3</button>
+                    <button class="page-btn" onclick="changePage(1)">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Member Modal -->
+    <div class="modal" id="addMemberModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Add New Member</h3>
+                <button class="close-modal" onclick="closeAddMemberModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form th:action="@{/admin/add-member}" method="post" id="memberForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="firstName">First Name *</label>
+                            <input type="text" id="firstName" name="firstName" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="lastName">Last Name *</label>
+                            <input type="text" id="lastName" name="lastName" class="form-control" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email">Email Address *</label>
+                        <input type="email" id="email" name="email" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="phone">Phone Number</label>
+                        <input type="tel" id="phone" name="phone" class="form-control">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="idNumber">ID Number</label>
+                        <input type="text" id="idNumber" name="idNumber" class="form-control">
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="password">Password *</label>
+                            <input type="password" id="password" name="password" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="confirmPassword">Confirm Password *</label>
+                            <input type="password" id="confirmPassword" class="form-control" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="role">Member Role *</label>
+                        <select id="role" name="role" class="form-control" required>
+                            <option value="">Select role</option>
+                            <option value="MEMBER">Regular Member</option>
+                            <option value="ADMIN">Administrator</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-outline" onclick="closeAddMemberModal()">Cancel</button>
+                        <button type="submit" class="btn btn-success">Create Member</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Member Modal -->
+    <div class="modal" id="viewMemberModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Member Details</h3>
+                <button class="close-modal" onclick="closeViewMemberModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="memberDetails">
+                <!-- Member details will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <div class="toast-icon">
+            <i class="fas fa-check"></i>
+        </div>
+        <div class="toast-content">
+            <h4 style="margin-bottom: 5px; font-weight: 600;">Success!</h4>
+            <p style="color: var(--neutral-medium); font-size: 14px;">Operation completed successfully.</p>
+        </div>
+    </div>
+
+    <script>
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add event listeners for form validation
+            const memberForm = document.getElementById('memberForm');
+            if (memberForm) {
+                memberForm.addEventListener('submit', function(e) {
+                    if (!validateMemberForm()) {
+                        e.preventDefault();
+                    }
+                });
+            }
+            
+            // Set up real-time validation
+            setupValidation();
+            
+            // Initialize animations
+            animateStats();
+        });
+
+        // Modal Functions
+        function showAddMemberModal() {
+            document.getElementById('addMemberModal').style.display = 'flex';
+        }
+
+        function closeAddMemberModal() {
+            document.getElementById('addMemberModal').style.display = 'none';
+            document.getElementById('memberForm').reset();
+        }
+
+        function showViewMemberModal(memberId) {
+            // In a real app, you would fetch member details via AJAX
+            // For demo purposes, we'll show sample data
+            const memberDetails = document.getElementById('memberDetails');
+            memberDetails.innerHTML = `
+                <div style="text-align: center; margin-bottom: 30px;">
+                    <div class="member-avatar" style="width: 80px; height: 80px; font-size: 32px; margin: 0 auto 15px;">
+                        <span>J</span>
+                    </div>
+                    <h3 style="color: var(--primary-dark); margin-bottom: 5px;">John Doe</h3>
+                    <p style="color: var(--neutral-medium);">MEM001</p>
+                </div>
+                
+                <div style="background: #f8fafc; padding: 20px; border-radius: var(--border-radius-sm); margin-bottom: 20px;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                        <span style="color: var(--neutral-medium);">Status:</span>
+                        <span class="status-badge status-active">Active</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                        <span style="color: var(--neutral-medium);">Role:</span>
+                        <span class="status-badge status-member">Member</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                        <span style="color: var(--neutral-medium);">Member Since:</span>
+                        <span style="font-weight: 600;">15/01/2024</span>
+                    </div>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px;">
+                    <div>
+                        <h4 style="color: var(--neutral-medium); font-size: 14px; margin-bottom: 8px;">Contact Info</h4>
+                        <p><i class="fas fa-envelope" style="margin-right: 8px; color: var(--primary-light);"></i> john@example.com</p>
+                        <p><i class="fas fa-phone" style="margin-right: 8px; color: var(--primary-light);"></i> +254 712 345 678</p>
+                    </div>
+                    <div>
+                        <h4 style="color: var(--neutral-medium); font-size: 14px; margin-bottom: 8px;">Personal Info</h4>
+                        <p><i class="fas fa-id-card" style="margin-right: 8px; color: var(--primary-light);"></i> 12345678</p>
+                        <p><i class="fas fa-map-marker-alt" style="margin-right: 8px; color: var(--primary-light);"></i> Nairobi, Kenya</p>
+                    </div>
+                </div>
+                
+                <div style="border-top: 1px solid var(--neutral-light); padding-top: 20px;">
+                    <h4 style="color: var(--neutral-medium); font-size: 14px; margin-bottom: 15px;">Loan Summary</h4>
+                    <div style="display: flex; justify-content: space-between; background: white; padding: 15px; border-radius: var(--border-radius-sm);">
+                        <div style="text-align: center;">
+                            <div style="font-size: 24px; font-weight: 700; color: var(--primary-dark);">2</div>
+                            <div style="font-size: 12px; color: var(--neutral-medium);">Active Loans</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="font-size: 24px; font-weight: 700; color: var(--success-emerald);">$5,000</div>
+                            <div style="font-size: 12px; color: var(--neutral-medium);">Total Borrowed</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="font-size: 24px; font-weight: 700; color: var(--accent-teal);">$500</div>
+                            <div style="font-size: 12px; color: var(--neutral-medium);">Monthly Payment</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('viewMemberModal').style.display = 'flex';
+        }
+
+        function closeViewMemberModal() {
+            document.getElementById('viewMemberModal').style.display = 'none';
+        }
+
+        // Member Functions
+        function viewMember(memberId) {
+            // Fetch member details via AJAX and show modal
+            showViewMemberModal(memberId);
+        }
+
+        function editMember(memberId) {
+            // Redirect to edit page or show edit modal
+            window.location.href = `/admin/edit-member/${memberId}`;
+        }
+
+        function deleteMember(memberId) {
+            if (confirm('Are you sure you want to delete this member? This action cannot be undone.')) {
+                // Submit delete form
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = `/admin/delete-member/${memberId}`;
+                document.body.appendChild(form);
+                form.submit();
+            }
+        }
+
+        // Search and Filter Functions
+        function searchMembers() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const rows = document.querySelectorAll('#membersTable tbody tr');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(searchTerm) ? '' : 'none';
+            });
+            
+            updatePaginationInfo();
+        }
+
+        function filterMembers() {
+            const status = document.getElementById('statusFilter').value;
+            const role = document.getElementById('roleFilter').value;
+            const rows = document.querySelectorAll('#membersTable tbody tr');
+            
+            rows.forEach(row => {
+                const statusBadge = row.querySelector('.status-badge').textContent.toLowerCase();
+                const roleBadge = row.querySelectorAll('.status-badge')[1]?.textContent.toLowerCase() || '';
+                
+                const statusMatch = status === 'all' || statusBadge.includes(status);
+                const roleMatch = role === 'all' || roleBadge.includes(role);
+                
+                row.style.display = (statusMatch && roleMatch) ? '' : 'none';
+            });
+            
+            updatePaginationInfo();
+        }
+
+        function refreshMembers() {
+            location.reload();
+        }
+
+        function exportMembers() {
+            // Implement export functionality
+            showToast('Export feature coming soon!', 'info');
+        }
+
+        function showBulkActions() {
+            const selected = document.querySelectorAll('.member-checkbox:checked');
+            if (selected.length === 0) {
+                showToast('Please select members first', 'error');
+                return;
+            }
+            
+            // Show bulk actions menu
+            const actions = ['Activate', 'Deactivate', 'Export', 'Send Email'];
+            const menu = document.createElement('div');
+            menu.className = 'bulk-menu';
+            menu.style.cssText = `
+                position: absolute;
+                background: white;
+                border-radius: var(--border-radius-sm);
+                box-shadow: var(--shadow-lg);
+                padding: 10px;
+                z-index: 100;
+            `;
+            
+            actions.forEach(action => {
+                const btn = document.createElement('button');
+                btn.textContent = action;
+                btn.style.cssText = `
+                    display: block;
+                    width: 100%;
+                    padding: 10px 20px;
+                    border: none;
+                    background: none;
+                    text-align: left;
+                    cursor: pointer;
+                    border-radius: 4px;
+                `;
+                btn.onmouseover = () => btn.style.background = 'var(--neutral-light)';
+                btn.onmouseout = () => btn.style.background = 'none';
+                btn.onclick = () => {
+                    showToast(`${action} action applied to ${selected.length} members`, 'success');
+                    menu.remove();
+                };
+                menu.appendChild(btn);
+            });
+            
+            document.body.appendChild(menu);
+        }
+
+        // Selection Functions
+        function toggleSelectAll() {
+            const checkAll = document.getElementById('selectAll');
+            const checkboxes = document.querySelectorAll('.member-checkbox');
+            
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = checkAll.checked;
+            });
+        }
+
+        // Pagination Functions
+        function changePage(direction) {
+            // Implement pagination logic
+            showToast('Pagination feature coming soon!', 'info');
+        }
+
+        function updatePaginationInfo() {
+            const visibleRows = document.querySelectorAll('#membersTable tbody tr[style=""]').length;
+            document.getElementById('currentCount').textContent = visibleRows;
+        }
+
+        // Form Validation
+        function validateMemberForm() {
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            
+            if (password !== confirmPassword) {
+                showToast('Passwords do not match!', 'error');
+                return false;
+            }
+            
+            if (password.length < 8) {
+                showToast('Password must be at least 8 characters', 'error');
+                return false;
+            }
+            
+            return true;
+        }
+
+        function setupValidation() {
+            const emailInput = document.getElementById('email');
+            if (emailInput) {
+                emailInput.addEventListener('blur', function() {
+                    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                    if (this.value && !emailRegex.test(this.value)) {
+                        showToast('Please enter a valid email address', 'error');
+                    }
+                });
+            }
+        }
+
+        // Animation
+        function animateStats() {
+            const statNumbers = document.querySelectorAll('.stat-info h3');
+            statNumbers.forEach(number => {
+                const originalText = number.textContent;
+                const target = parseInt(originalText) || 0;
+                
+                if (target > 0) {
+                    number.textContent = '0';
+                    
+                    let counter = 0;
+                    const increment = target / 30;
+                    const timer = setInterval(() => {
+                        counter += increment;
+                        if (counter >= target) {
+                            number.textContent = originalText;
+                            clearInterval(timer);
+                        } else {
+                            number.textContent = Math.floor(counter).toLocaleString();
+                        }
+                    }, 30);
+                }
+            });
+        }
+
+        // Toast Notification
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastIcon = toast.querySelector('.toast-icon i');
+            const toastTitle = toast.querySelector('.toast-content h4');
+            const toastMessage = toast.querySelector('.toast-content p');
+            
+            // Update content
+            toastTitle.textContent = type === 'success' ? 'Success!' : 
+                                   type === 'error' ? 'Error!' : 'Info';
+            toastMessage.textContent = message;
+            
+            // Update styling
+            toast.className = 'toast';
+            toast.classList.add(type === 'error' ? 'error' : 'success');
+            
+            if (type === 'error') {
+                toastIcon.className = 'fas fa-exclamation-circle';
+                toast.querySelector('.toast-icon').style.background = 'rgba(192, 57, 43, 0.1)';
+                toast.querySelector('.toast-icon').style.color = 'var(--danger-ruby)';
+            } else if (type === 'info') {
+                toastIcon.className = 'fas fa-info-circle';
+                toast.querySelector('.toast-icon').style.background = 'rgba(30, 74, 138, 0.1)';
+                toast.querySelector('.toast-icon').style.color = 'var(--primary-main)';
+            } else {
+                toastIcon.className = 'fas fa-check';
+                toast.querySelector('.toast-icon').style.background = 'rgba(39, 174, 96, 0.1)';
+                toast.querySelector('.toast-icon').style.color = 'var(--success-emerald)';
+            }
+            
+            // Show toast
+            toast.classList.add('show');
+            
+            // Auto hide after 5 seconds
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 5000);
+        }
+
+        // Close modals when clicking outside
+        window.onclick = function(event) {
+            const addModal = document.getElementById('addMemberModal');
+            const viewModal = document.getElementById('viewMemberModal');
+            
+            if (event.target === addModal) {
+                closeAddMemberModal();
+            }
+            if (event.target === viewModal) {
+                closeViewMemberModal();
+            }
+        };
+    </script>
+</body>
+</html>

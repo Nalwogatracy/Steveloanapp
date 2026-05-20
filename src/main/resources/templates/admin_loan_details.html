@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Loan Details</title>
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/css/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3a0ca3;
+            --success-color: #2ec4b6;
+            --danger-color: #e71d36;
+            --warning-color: #ff9f1c;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+            --gray-light: #e9ecef;
+            --gray: #6c757d;
+        }
+        
+        body {
+            background-color: #f5f7fb;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin-top: 2rem;
+        }
+        
+        /* Back Button Styling */
+        .back-btn {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 0.5rem 1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        .back-btn:hover {
+            background-color: #f8f9fa;
+            transform: translateX(-3px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        /* Card Styling */
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border-bottom: none;
+            padding: 1.25rem 1.5rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+        .card-header i {
+            font-size: 1.2rem;
+            margin-right: 8px;
+        }
+        
+        .card-body {
+            padding: 1.5rem;
+        }
+        
+        /* Status Badges */
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            display: inline-block;
+            text-align: center;
+            min-width: 100px;
+            letter-spacing: 0.5px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .status-active {
+            background: linear-gradient(135deg, #0d6efd, #4361ee);
+            color: white;
+        }
+        
+        .status-overdue {
+            background: linear-gradient(135deg, #dc3545, #e71d36);
+            color: white;
+        }
+        
+        .status-completed {
+            background: linear-gradient(135deg, #198754, #2ec4b6);
+            color: white;
+        }
+        
+        .status-pending {
+            background: linear-gradient(135deg, #ffc107, #ff9f1c);
+            color: #212529;
+        }
+        
+        /* Loan Details Grid */
+        .loan-detail-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .detail-item {
+            background: white;
+            padding: 1.25rem;
+            border-radius: 10px;
+            border-left: 4px solid var(--primary-color);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        .detail-label {
+            color: var(--gray);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+        
+        .detail-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark-color);
+            margin-bottom: 0.25rem;
+        }
+        
+        .detail-subtext {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--gray-light);
+        }
+        
+        .btn-outline-info {
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            font-weight: 600;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-outline-info:hover {
+            background-color: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(67, 97, 238, 0.3);
+        }
+        
+        .btn-outline-secondary {
+            border: 2px solid var(--gray);
+            color: var(--gray);
+            font-weight: 600;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-outline-secondary:hover {
+            background-color: var(--gray);
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        /* Repayment Summary */
+        .repayment-summary {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-top: 1rem;
+        }
+        
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .summary-item {
+            text-align: center;
+            padding: 1rem;
+        }
+        
+        .summary-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+        
+        .summary-label {
+            color: var(--gray);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        /* Responsive Adjustments */
+        @media (max-width: 768px) {
+            .container {
+                margin-top: 1rem;
+                padding: 0 1rem;
+            }
+            
+            .loan-detail-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .detail-value {
+                font-size: 1.25rem;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .action-buttons .btn {
+                width: 100%;
+                text-align: center;
+            }
+        }
+        
+        /* Animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .card {
+            animation: fadeIn 0.5s ease-out;
+        }
+    </style>
+</head>
+<body>
+<div class="container mt-4">
+
+    <!-- Back Button -->
+    <div class="mb-4">
+        <a th:href="@{/admin/member/{id}/loans(id=${member.id})}" class="back-btn d-inline-flex align-items-center text-decoration-none">
+            <i class="bi bi-arrow-left me-2"></i> Back to Members
+        </a>
+    </div>
+
+    <!-- Loan Details Card -->
+    <div class="card">
+        <div class="card-header">
+            <i class="bi bi-clipboard-data me-2"></i> Loan Details
+        </div>
+        <div class="card-body">
+            <div class="loan-detail-grid">
+                <div class="detail-item">
+                    <div class="detail-label">Loan ID</div>
+                    <div class="detail-value" th:text="${'LN-' + loan.id}">LN-00123</div>
+                    <div class="detail-subtext">Unique Loan Identifier</div>
+                </div>
+                
+                <div class="detail-item">
+                    <div class="detail-label">Loan Amount</div>
+                    <div class="detail-value">
+                        <span th:text="${loan.amount != null ? 'USh ' + #numbers.formatDecimal(loan.amount, 0, 'COMMA', 2, 'POINT') : 'USh 0'}">
+                            USh 100,000
+                        </span>
+                    </div>
+                    <div class="detail-subtext">Total Disbursed Amount</div>
+                </div>
+                
+                <div class="detail-item">
+                    <div class="detail-label">Outstanding Balance</div>
+                    <div class="detail-value">
+                        <span th:text="${loan.outstandingBalance != null ? 'USh ' + #numbers.formatDecimal(loan.outstandingBalance, 0, 'COMMA', 2, 'POINT') : 'USh 0'}">
+                            USh 25,000
+                        </span>
+                    </div>
+                    <div class="detail-subtext">Remaining to be Paid</div>
+                </div>
+                
+                <div class="detail-item">
+                    <div class="detail-label">Status</div>
+                    <div class="detail-value">
+                        <span th:classappend="${loan.uiStatus == 'active' ? 'status-badge status-active' :
+                                              loan.uiStatus == 'overdue' ? 'status-badge status-overdue' :
+                                              loan.uiStatus == 'completed' ? 'status-badge status-completed' :
+                                              loan.uiStatus == 'pending' ? 'status-badge status-pending' :
+                                              'status-badge'}"
+                              th:text="${loan.uiStatus.toUpperCase()}">ACTIVE</span>
+                    </div>
+                    <div class="detail-subtext">Current Loan Status</div>
+                </div>
+                
+                <div class="detail-item">
+                    <div class="detail-label">Date Applied</div>
+                    <div class="detail-value" th:text="${#temporals.format(loan.startDate, 'dd/MM/yyyy')}">15/03/2023</div>
+                    <div class="detail-subtext">Loan Application Date</div>
+                </div>
+                
+                <div class="detail-item">
+                    <div class="detail-label">Member</div>
+                    <div class="detail-value" th:text="${member.fullName}">John Doe</div>
+                    <div class="detail-subtext">Loan Holder</div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <a th:href="@{/admin/loan/{id}/repayments(id=${loan.id})}" class="btn btn-outline-info">
+                    <i class="bi bi-receipt me-2"></i> View Repayment History
+                </a>
+                <a th:href="@{/admin/member/{id}/loans(id=${member.id})}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left-circle me-2"></i> Back to Member Loans
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Repayment Summary -->
+    <div class="card">
+        <div class="card-header">
+            <i class="bi bi-bar-chart me-2"></i> Repayment Summary
+        </div>
+        <div class="card-body">
+            <div class="repayment-summary">
+                <div class="summary-grid">
+                    <div class="summary-item">
+                        <div class="summary-value">
+                            <span th:text="${'USh ' + #numbers.formatDecimal(loan.totalPaid, 0, 'COMMA', 2, 'POINT')}">USh 75,000</span>
+                        </div>
+                        <div class="summary-label">Total Amount Paid</div>
+                    </div>
+                    
+                    <div class="summary-item">
+                        <div class="summary-value">
+                            <span th:text="${'USh ' + #numbers.formatDecimal(loan.outstandingBalance, 0, 'COMMA', 2, 'POINT')}">USh 25,000</span>
+                        </div>
+                        <div class="summary-label">Remaining Balance</div>
+                    </div>
+                    
+                    <div class="summary-item">
+                        <div class="summary-value" th:text="${#temporals.format(loan.nextDueDate, 'dd/MM/yyyy')}">15/04/2023</div>
+                        <div class="summary-label">Next Payment Due</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script src="/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

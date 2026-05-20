@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports
+              http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+              name="member_statement"
+              pageWidth="595"
+              pageHeight="842"
+              columnWidth="555"
+              leftMargin="20"
+              rightMargin="20"
+              topMargin="20"
+              bottomMargin="20">
+
+    <!-- PARAMETERS -->
+    <parameter name="memberName" class="java.lang.String"/>
+    <parameter name="memberId" class="java.lang.Long"/>
+
+    <!-- FIELDS (Loan entity fields) -->
+    <field name="amountForReport" class="java.lang.Double"/>
+    <field name="interestForReport" class="java.lang.Double"/>
+    <field name="balanceForReport" class="java.lang.Double"/>
+    <field name="disbursementDateForReport" class="java.util.Date"/>
+    <field name="firstRepaymentDateForReport" class="java.util.Date"/>
+    <field name="uiStatus" class="java.lang.String"/>
+
+    <!-- TITLE -->
+    <title>
+        <band height="70">
+            <textField>
+                <reportElement x="0" y="0" width="555" height="30"/>
+                <textElement textAlignment="Center">
+                    <font size="18" isBold="true"/>
+                </textElement>
+                <textFieldExpression><![CDATA["MEMBER LOAN STATEMENT"]]></textFieldExpression>
+            </textField>
+
+            <textField>
+                <reportElement x="0" y="35" width="555" height="20"/>
+                <textElement textAlignment="Center"/>
+                <textFieldExpression><![CDATA["Member: " + $P{memberName} + " (ID: " + $P{memberId} + ")"]]></textFieldExpression>
+            </textField>
+        </band>
+    </title>
+
+    <!-- COLUMN HEADER -->
+    <columnHeader>
+        <band height="25">
+            <staticText><reportElement x="0" y="0" width="90" height="20"/><text><![CDATA[Loan Date]]></text></staticText>
+            <staticText><reportElement x="90" y="0" width="90" height="20"/><text><![CDATA[Due Date]]></text></staticText>
+            <staticText><reportElement x="180" y="0" width="90" height="20"/><text><![CDATA[Loan Amount]]></text></staticText>
+            <staticText><reportElement x="270" y="0" width="90" height="20"/><text><![CDATA[Interest]]></text></staticText>
+            <staticText><reportElement x="360" y="0" width="110" height="20"/><text><![CDATA[Outstanding]]></text></staticText>
+            <staticText><reportElement x="470" y="0" width="85" height="20"/><text><![CDATA[Status]]></text></staticText>
+        </band>
+    </columnHeader>
+
+    <!-- DETAIL -->
+    <detail>
+        <band height="20">
+            <textField><reportElement x="0" y="0" width="90" height="20"/><textFieldExpression><![CDATA[$F{disbursementDateForReport}]]></textFieldExpression></textField>
+            <textField><reportElement x="90" y="0" width="90" height="20"/><textFieldExpression><![CDATA[$F{firstRepaymentDateForReport}]]></textFieldExpression></textField>
+            <textField><reportElement x="180" y="0" width="90" height="20"/><textFieldExpression><![CDATA[$F{amountForReport}]]></textFieldExpression></textField>
+            <textField><reportElement x="270" y="0" width="90" height="20"/><textFieldExpression><![CDATA[$F{interestForReport}]]></textFieldExpression></textField>
+            <textField><reportElement x="360" y="0" width="110" height="20"/><textFieldExpression><![CDATA[$F{balanceForReport}]]></textFieldExpression></textField>
+            <textField><reportElement x="470" y="0" width="85" height="20"/><textFieldExpression><![CDATA[$F{uiStatus}]]></textFieldExpression></textField>
+        </band>
+    </detail>
+
+    <!-- FOOTER -->
+    <pageFooter>
+        <band height="30">
+            <textField>
+                <reportElement x="0" y="10" width="555" height="20"/>
+                <textElement textAlignment="Center"/>
+                <textFieldExpression><![CDATA["Generated on: " + new java.util.Date()]]></textFieldExpression>
+            </textField>
+        </band>
+    </pageFooter>
+
+</jasperReport>

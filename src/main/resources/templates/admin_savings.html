@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Member Savings | SACCO Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #1a73e8;
+            --success-color: #34a853;
+            --warning-color: #f9ab00;
+            --danger-color: #ea4335;
+        }
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f5f7fa; }
+        .header { background: white; box-shadow: 0 2px 4px rgba(0,0,0,0.1); padding: 1rem 0; margin-bottom: 2rem; }
+        .balance-card {
+            background: linear-gradient(135deg, #1a73e8, #6c8ef5);
+            color: white; border-radius: 15px; padding: 2rem;
+            margin-bottom: 1.5rem;
+        }
+        .balance-amount { font-size: 2.5rem; font-weight: 700; }
+        .account-label { font-size: 0.9rem; opacity: 0.9; }
+        .stat-card { border-radius: 10px; padding: 1.5rem; background: white; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .stat-number { font-size: 1.8rem; font-weight: 700; color: var(--primary-color); }
+        .stat-label { font-size: 0.85rem; color: #666; text-transform: uppercase; letter-spacing: 0.5px; }
+        .btn-action { border-radius: 6px; padding: 0.4rem 0.9rem; font-size: 0.9rem; font-weight: 500; }
+        .table th { border-top: none; font-weight: 600; color: #555; font-size: 0.85rem; text-transform: uppercase; }
+        .table td { vertical-align: middle; }
+        .tx-deposit { color: var(--success-color); font-weight: 600; }
+        .tx-withdrawal { color: var(--danger-color); font-weight: 600; }
+        .tx-interest { color: var(--warning-color); font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="container d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-bank fs-3 text-primary me-2"></i>
+                <h4 class="mb-0">SACCO Management System</h4>
+            </div>
+            <a href="/admin/dashboard" class="btn btn-outline-secondary btn-action">
+                <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <a th:href="@{/admin/member/{id}(id=${member.id})}" class="btn btn-outline-secondary btn-action">
+                    <i class="bi bi-arrow-left me-1"></i> Back to Profile
+                </a>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-4">
+                <div class="balance-card" th:if="${account != null}">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="rounded-circle bg-white bg-opacity-25 p-3 me-3">
+                            <i class="bi bi-piggy-bank fs-3"></i>
+                        </div>
+                        <div>
+                            <small class="account-label">Account Number</small>
+                            <p class="mb-0 fw-bold" th:text="${account.accountNumber}">SAV-001</p>
+                        </div>
+                    </div>
+                    <div class="text-center">
+                        <small class="account-label">Available Balance</small>
+                        <div class="balance-amount" th:text="'USh ' + #numbers.formatDecimal(account.balance, 0, 'COMMA', 2, 'POINT')">USh 0.00</div>
+                        <small class="account-label">Opened: <span th:text="${#temporals.format(account.openedDate, 'dd MMM yyyy')}">01 Jan 2024</span> | Rate: <span th:text="${account.interestRate + '%'}">3.0%</span></small>
+                    </div>
+                </div>
+
+                <div class="card shadow-sm mb-4" th:if="${account == null}">
+                    <div class="card-body text-center py-5">
+                        <i class="bi bi-piggy-bank fs-1 text-muted d-block mb-3"></i>
+                        <h5>No Savings Account</h5>
+                        <p class="text-muted">This member does not have a savings account yet.</p>
+                        <form th:action="@{/admin/savings/open/{id}(id=${member.id})}" method="post">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-plus-circle me-1"></i> Open Savings Account
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card shadow-sm" th:if="${account != null}">
+                    <div class="card-body">
+                        <h6 class="fw-bold mb-3"><i class="bi bi-arrow-down-up me-2"></i>Record Transaction</h6>
+                        <form th:action="@{/admin/savings/deposit/{id}(id=${member.id})}" method="post" class="mb-3 p-3 bg-light rounded">
+                            <h6 class="text-success"><i class="bi bi-plus-circle"></i> Deposit</h6>
+                            <div class="input-group mb-2">
+                                <span class="input-group-text">USh</span>
+                                <input type="number" name="amount" class="form-control" step="0.01" min="0.01" required placeholder="Amount">
+                            </div>
+                            <input type="text" name="description" class="form-control mb-2" placeholder="Description (optional)">
+                            <button type="submit" class="btn btn-success btn-sm w-100"><i class="bi bi-check-circle"></i> Record Deposit</button>
+                        </form>
+                        <form th:action="@{/admin/savings/withdraw/{id}(id=${member.id})}" method="post" class="p-3 bg-light rounded">
+                            <h6 class="text-danger"><i class="bi bi-dash-circle"></i> Withdrawal</h6>
+                            <div class="input-group mb-2">
+                                <span class="input-group-text">USh</span>
+                                <input type="number" name="amount" class="form-control" step="0.01" min="0.01" required placeholder="Amount">
+                            </div>
+                            <input type="text" name="description" class="form-control mb-2" placeholder="Description (optional)">
+                            <button type="submit" class="btn btn-danger btn-sm w-100"><i class="bi bi-check-circle"></i> Record Withdrawal</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Transaction History</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div th:if="${account == null}" class="text-center py-5">
+                            <i class="bi bi-inbox fs-1 text-muted d-block mb-3"></i>
+                            <p class="text-muted">Open a savings account to view transactions.</p>
+                        </div>
+                        <div class="table-responsive" th:if="${account != null}">
+                            <table class="table table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Type</th>
+                                        <th>Description</th>
+                                        <th>Amount</th>
+                                        <th>Balance</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="tx : ${transactions}">
+                                        <td th:text="${#temporals.format(tx.transactionDate, 'dd/MM/yyyy HH:mm')}">01/01/2024</td>
+                                        <td>
+                                            <span th:switch="${tx.type.name()}"
+                                                  th:classappend="${tx.type.name() == 'DEPOSIT' ? 'tx-deposit' : tx.type.name() == 'WITHDRAWAL' ? 'tx-withdrawal' : 'tx-interest'}">
+                                                <span th:case="'DEPOSIT'"><i class="bi bi-plus-circle"></i> DEPOSIT</span>
+                                                <span th:case="'WITHDRAWAL'"><i class="bi bi-dash-circle"></i> WITHDRAWAL</span>
+                                                <span th:case="'INTEREST'"><i class="bi bi-graph-up-arrow"></i> INTEREST</span>
+                                            </span>
+                                        </td>
+                                        <td th:text="${tx.description}">Deposit</td>
+                                        <td th:text="'USh ' + #numbers.formatDecimal(tx.amount, 0, 'COMMA', 2, 'POINT')">1,000.00</td>
+                                        <td th:text="'USh ' + #numbers.formatDecimal(tx.balanceAfter, 0, 'COMMA', 2, 'POINT')">1,000.00</td>
+                                    </tr>
+                                    <tr th:if="${#lists.isEmpty(transactions)}">
+                                        <td colspan="5" class="text-center py-4 text-muted">No transactions yet.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
